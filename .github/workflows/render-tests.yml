@@ -1,0 +1,26 @@
+name: Render tests
+
+on:
+  pull_request:
+    paths:
+      - 'spec/**'
+      - 'jobs/**'
+      - '.github/workflows/render-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  render-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: spec
+          bundler-cache: true
+
+      - name: Run render specs
+        working-directory: spec
+        run: bundle exec rspec ./*_spec.rb

@@ -5,6 +5,9 @@ on:
     - cron: '0 0 * * 1'  # weekly
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   bump-ruby-version:
     runs-on: ubuntu-latest
@@ -23,7 +26,10 @@ jobs:
           version="$(ruby -e 'print RUBY_VERSION')"
           echo "${version}" > .ruby-version
           sed -i "s/^ruby .*/ruby '${version}'/" Gemfile
-          bundle update --ruby
+          gem install bundler --no-document
+          bundler_version="$(ruby -e 'print Gem::Specification.find_all_by_name("bundler").map(&:version).max')"
+          # Invoke the new Bundler explicitly; otherwise it re-execs the version locked in BUNDLED WITH.
+          bundle "_${bundler_version}_" update --ruby --bundler="${bundler_version}"
           echo "ruby-version=${version}" >> "$GITHUB_OUTPUT"
 
       - name: Run render specs
