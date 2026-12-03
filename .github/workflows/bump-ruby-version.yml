@@ -1,0 +1,42 @@
+name: Bump Ruby Version
+
+on:
+  schedule:
+    - cron: '0 0 * * 1'  # weekly
+  workflow_dispatch:
+
+jobs:
+  bump-ruby-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up latest stable Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ruby
+
+      - name: Bump Ruby version in spec
+        id: bump
+        working-directory: spec
+        run: |
+          version="$(ruby -e 'print RUBY_VERSION')"
+          echo "${version}" > .ruby-version
+          sed -i "s/^ruby .*/ruby '${version}'/" Gemfile
+          bundle update --ruby
+          echo "ruby-version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Run render specs
+        working-directory: spec
+        run: bundle exec rspec ./*_spec.rb
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v8
+        with:
+          commit-message: "chore: bump Ruby version to ${{ steps.bump.outputs.ruby-version }}"
+          committer: "cf-prometheus-ci-bot <184612680+cf-prometheus-ci-bot@users.noreply.github.com>"
+          author: "cf-prometheus-ci-bot <184612680+cf-prometheus-ci-bot@users.noreply.github.com>"
+          token: ${{ secrets.CF_PROM_CI_BOT_TOKEN }}
+          title: "chore: bump Ruby version to ${{ steps.bump.outputs.ruby-version }}"
+          branch: bump-ruby-version
+          body: "Automated PR to bump the Ruby version used by the render specs to `${{ steps.bump.outputs.ruby-version }}`."
