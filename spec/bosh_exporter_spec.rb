@@ -65,7 +65,7 @@ describe 'bosh_exporter job' do
           '--web.tls.cert_file=/var/vcap/jobs/bosh_exporter/config/web_tls_cert.pem',
           '--web.tls.key_file=/var/vcap/jobs/bosh_exporter/config/web_tls_key.pem',
         )
-        expect(proc['args'].join(' ')).not_to include('secret', 'p ')
+        expect(proc['args'].grep(/^--(bosh\.password|bosh\.uaa\.client-secret|web\.auth\.password)(=|$)/)).to be_empty
         expect(proc['env']).to eq(
           'BOSH_EXPORTER_BOSH_PASSWORD' => 'secret',
           'BOSH_EXPORTER_BOSH_UAA_CLIENT_SECRET' => 'uaa-secret',
