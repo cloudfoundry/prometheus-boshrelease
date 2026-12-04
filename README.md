@@ -321,6 +321,9 @@ Refer to [CONTRIBUTING.md](https://github.com/bosh-prometheus/prometheus-boshrel
 # bundle exec rspec .
 ```
 
+The binary updater specs require the BOSH CLI and `tar` on `PATH`; they use a
+temporary local blobstore and do not upload blobs.
+
 ## License
 
 Apache License 2.0, see [LICENSE](https://github.com/bosh-prometheus/prometheus-boshrelease/blob/master/LICENSE).
