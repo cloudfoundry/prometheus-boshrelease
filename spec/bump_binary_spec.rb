@@ -18,10 +18,11 @@ describe BinaryBump do
                  YAML.dump('name' => component, 'files' => ['common/utils.sh', blob]))
       File.write(File.join(release_dir, "packages/#{component}/packaging"),
                  "tar zxf #{blob} --strip 1 -C ${BOSH_INSTALL_TARGET}/bin\n")
-      metadata = { 'size' => 1, 'object_id' => 'fixture-object', 'sha' => "sha256:#{'0' * 64}" }
-      File.write(File.join(release_dir, 'config/blobs.yml'), YAML.dump(legacy_blob => metadata, blob => metadata.dup))
-      File.write(File.join(release_dir, 'config/final.yml'),
-                 YAML.dump('final_name' => 'fixture', 'blobstore' => { 'provider' => 'local', 'options' => { 'blobstore_path' => File.join(tmp, 'blobstore') } }))
+      blob_metadata = { 'size' => 1, 'object_id' => 'fixture-object', 'sha' => "sha256:#{'0' * 64}" }
+      blobs = { legacy_blob => blob_metadata, blob => blob_metadata.dup }
+      File.write(File.join(release_dir, 'config/blobs.yml'), YAML.dump(blobs))
+      blobstore = { 'provider' => 'local', 'options' => { 'blobstore_path' => File.join(tmp, 'blobstore') } }
+      File.write(File.join(release_dir, 'config/final.yml'), YAML.dump('final_name' => 'fixture', 'blobstore' => blobstore))
       File.write(File.join(release_dir, 'VERSIONS.md'),
                  "| [#{component}] | cf | v2.2.0 | |\n| [unrelated_exporter] | cf | v1.0.0 | |\n")
       File.write(File.join(tmp, 'binary'), 'fixture binary')
@@ -44,7 +45,7 @@ describe BinaryBump do
           yield bump, tmp, archive
         end
       ensure
-        original.each { |key, value| value ? ENV[key] = value : ENV.delete(key) }
+        original.each { |key, value| ENV[key] = value }
       end
     end
   end
@@ -98,7 +99,8 @@ describe BinaryBump do
         old_blob, old_version = bump.current_blob
         version = '2.2.1'
         before = YAML.safe_load_file('config/blobs.yml')
-        before_versions = File.readlines('VERSIONS.md').reject { |line| line.match?(/^\| \[#{Regexp.escape(name)}\]/) }
+        version_row_prefix = "| [#{name}]"
+        before_versions = File.readlines('VERSIONS.md')
         stub_release(bump, release_for(name, version, archive), archive)
         expect { bump.run }.to output(/upload required/).to_stdout
 
@@ -110,9 +112,12 @@ describe BinaryBump do
         expect(YAML.safe_load_file("packages/#{name}/spec").fetch('files')).to include(blob)
         expect(File.read("packages/#{name}/packaging")).to include(version)
         expect(File.read("packages/#{name}/packaging")).not_to include(old_version)
-        version_row = File.readlines('VERSIONS.md').find { |line| line.match?(/^\| \[#{Regexp.escape(name)}\]/) }
-        expect(version_row).to match(/\|\s*v#{Regexp.escape(version)}\s*\|/)
-        expect(File.readlines('VERSIONS.md').reject { |line| line.match?(/^\| \[#{Regexp.escape(name)}\]/) }).to eq(before_versions)
+        updated_versions = File.readlines('VERSIONS.md')
+        version_row = updated_versions.find { |line| line.start_with?(version_row_prefix) }
+        expect(version_row.split('|')[3].strip).to eq("v#{version}")
+        expect(updated_versions.reject { |line| line.start_with?(version_row_prefix) }).to eq(
+          before_versions.reject { |line| line.start_with?(version_row_prefix) }
+        )
         expect(File.read(ENV.fetch('GITHUB_OUTPUT'))).to include("changed=true\n", "artifact_dir=#{tmp}/artifact\n")
         metadata = JSON.parse(File.read(File.join(tmp, 'artifact/metadata.json')))
         expect(metadata).to include('blob' => blob, 'version' => version, 'sha256' => Digest::SHA256.file(archive).hexdigest)
@@ -162,10 +167,11 @@ describe BinaryBump do
   it 'accepts the upstream filenames for each exporter' do
     described_class::REPOSITORIES.each_key do |name|
       with_fixture(name) do |bump, _, archive|
-        release = release_for(name, '99.0.0', archive)
+        version = '2.2.1'
+        release = release_for(name, version, archive)
         separator = name == 'bosh_exporter' ? '-' : '_'
-        release.fetch('assets').first['name'] = "#{name}#{separator}99.0.0.linux-amd64.tar.gz"
-        expect(bump.plan(release).fetch('version')).to eq('99.0.0')
+        release.fetch('assets').first['name'] = "#{name}#{separator}#{version}.linux-amd64.tar.gz"
+        expect(bump.plan(release).fetch('version')).to eq(version)
       end
     end
   end
@@ -190,7 +196,8 @@ describe BinaryBump do
         asset['digest'] = "sha256:#{'0' * 64}" if failure == 'digest'
         asset['size'] += 1 if failure == 'size'
         stub_release(bump, release, archive)
-        error = { 'digest' => /digest does not match/, 'size' => /size differs/, 'archive' => /tar failed/ }.fetch(failure)
+        errors = { 'digest' => /digest does not match/, 'size' => /size differs/, 'archive' => /tar failed/ }
+        error = errors.fetch(failure)
         expect { bump.run }.to raise_error(RuntimeError, error)
         expect_unchanged(before)
         expect(bump).not_to have_received(:command).with('bosh', any_args)
@@ -262,7 +269,8 @@ describe BinaryBump do
   end
 
   it 'configures supported workflows and creates drafts after retaining artifacts' do
-    callers = Dir.glob(File.join(root, '.github/workflows/bump-*.yml')).reject { |file| File.basename(file) == 'bump-binary.yml' }
+    callers = Dir.glob(File.join(root, '.github/workflows/bump-*.yml'))
+    callers.reject! { |file| File.basename(file) == 'bump-binary.yml' }
     expect_configured_workflows(callers)
     shared = YAML.safe_load_file(File.join(root, '.github/workflows/bump-binary.yml'))
     steps = shared.fetch('jobs').fetch('bump').fetch('steps')
