@@ -1,0 +1,275 @@
+require 'rspec'
+require 'tmpdir'
+require_relative '../ci/scripts/bump-binary'
+
+describe BinaryBump do
+  let(:root) { File.expand_path('..', __dir__) }
+  let(:component) { 'cf_exporter' }
+
+  def with_fixture(component = 'cf_exporter')
+    Dir.mktmpdir('binary-bump-test-') do |tmp|
+      release_dir = File.join(tmp, 'release')
+      FileUtils.mkdir_p(File.join(release_dir, "packages/#{component}"))
+      FileUtils.mkdir_p(File.join(release_dir, 'config'))
+      separator = component == 'bosh_exporter' ? '-' : '_'
+      blob = "#{component}/#{component}#{separator}2.2.0.linux-amd64.tar.gz"
+      legacy_blob = blob.sub('2.2.0', '2.1.0')
+      File.write(File.join(release_dir, "packages/#{component}/spec"),
+                 YAML.dump('name' => component, 'files' => ['common/utils.sh', blob]))
+      File.write(File.join(release_dir, "packages/#{component}/packaging"),
+                 "tar zxf #{blob} --strip 1 -C ${BOSH_INSTALL_TARGET}/bin\n")
+      metadata = { 'size' => 1, 'object_id' => 'fixture-object', 'sha' => "sha256:#{'0' * 64}" }
+      File.write(File.join(release_dir, 'config/blobs.yml'), YAML.dump(legacy_blob => metadata, blob => metadata.dup))
+      File.write(File.join(release_dir, 'config/final.yml'),
+                 YAML.dump('final_name' => 'fixture', 'blobstore' => { 'provider' => 'local', 'options' => { 'blobstore_path' => File.join(tmp, 'blobstore') } }))
+      File.write(File.join(release_dir, 'VERSIONS.md'),
+                 "| [#{component}] | cf | v2.2.0 | |\n| [unrelated_exporter] | cf | v1.0.0 | |\n")
+      File.write(File.join(tmp, 'binary'), 'fixture binary')
+      archive = File.join(tmp, 'binary.tar.gz')
+      stdout, stderr, status = Open3.capture3('tar', '-czf', archive, '-C', tmp, 'binary')
+      raise "Fixture tar failed: #{stdout} #{stderr}" unless status.success?
+
+      variables = {
+        'GITHUB_OUTPUT' => File.join(tmp, 'output'),
+        'GITHUB_SERVER_URL' => 'https://github.com',
+        'GITHUB_REPOSITORY' => 'cloudfoundry/prometheus-boshrelease',
+        'GITHUB_RUN_ID' => '123',
+        'BOSH_CONFIG' => File.join(tmp, 'bosh-config')
+      }
+      original = variables.to_h { |key, _| [key, ENV[key]] }
+      begin
+        ENV.update(variables)
+        Dir.chdir(release_dir) do
+          bump = described_class.new(component, File.join(tmp, 'artifact'))
+          yield bump, tmp, archive
+        end
+      ensure
+        original.each { |key, value| value ? ENV[key] = value : ENV.delete(key) }
+      end
+    end
+  end
+
+  def release_for(component, version, archive)
+    repository = described_class::REPOSITORIES.fetch(component)
+    filename = "#{component}-#{version}.linux-amd64.tar.gz"
+    {
+      'tag_name' => "v#{version}",
+      'draft' => false,
+      'prerelease' => false,
+      'assets' => [{
+        'name' => filename,
+        'browser_download_url' => "https://github.com/#{repository}/releases/download/v#{version}/#{filename}",
+        'size' => File.size(archive),
+        'digest' => "sha256:#{Digest::SHA256.file(archive).hexdigest}"
+      }]
+    }
+  end
+
+  def stub_release(bump, release, archive)
+    allow(bump).to receive(:command).and_wrap_original do |original, *args|
+      case args.first
+      when 'gh'
+        JSON.generate(release)
+      when 'curl'
+        FileUtils.cp(archive, args.last)
+        ''
+      else
+        raise 'Updater must not upload blobs' if args.first == 'bosh' && args.include?('upload-blobs')
+
+        original.call(*args)
+      end
+    end
+  end
+
+  def tracked_contents(component)
+    %W[config/blobs.yml packages/#{component}/spec packages/#{component}/packaging VERSIONS.md].to_h do |file|
+      [file, File.read(file)]
+    end
+  end
+
+  def expect_unchanged(before)
+    before.each { |path, contents| expect(File.read(path)).to eq(contents), path }
+  end
+
+  it 'updates all three components using BOSH and preserves unrelated blobs and versions' do
+    expect(described_class::REPOSITORIES.keys.sort).to eq(%w[bosh_exporter cf_exporter firehose_exporter])
+    described_class::REPOSITORIES.each_key do |name|
+      with_fixture(name) do |bump, tmp, archive|
+        old_blob, old_version = bump.current_blob
+        version = '2.2.1'
+        before = YAML.safe_load_file('config/blobs.yml')
+        before_versions = File.readlines('VERSIONS.md').reject { |line| line.match?(/^\| \[#{Regexp.escape(name)}\]/) }
+        stub_release(bump, release_for(name, version, archive), archive)
+        expect { bump.run }.to output(/upload required/).to_stdout
+
+        blob = old_blob.sub(old_version, version)
+        after = YAML.safe_load_file('config/blobs.yml')
+        expect(after.reject { |key, _| key == blob }).to eq(before.reject { |key, _| key == old_blob })
+        expect(after.fetch(blob)).to include('size' => File.size(archive), 'sha' => "sha256:#{Digest::SHA256.file(archive).hexdigest}")
+        expect(after.fetch(blob)).not_to have_key('object_id')
+        expect(YAML.safe_load_file("packages/#{name}/spec").fetch('files')).to include(blob)
+        expect(File.read("packages/#{name}/packaging")).to include(version)
+        expect(File.read("packages/#{name}/packaging")).not_to include(old_version)
+        version_row = File.readlines('VERSIONS.md').find { |line| line.match?(/^\| \[#{Regexp.escape(name)}\]/) }
+        expect(version_row).to match(/\|\s*v#{Regexp.escape(version)}\s*\|/)
+        expect(File.readlines('VERSIONS.md').reject { |line| line.match?(/^\| \[#{Regexp.escape(name)}\]/) }).to eq(before_versions)
+        expect(File.read(ENV.fetch('GITHUB_OUTPUT'))).to include("changed=true\n", "artifact_dir=#{tmp}/artifact\n")
+        metadata = JSON.parse(File.read(File.join(tmp, 'artifact/metadata.json')))
+        expect(metadata).to include('blob' => blob, 'version' => version, 'sha256' => Digest::SHA256.file(archive).hexdigest)
+        expect(File.binread(File.join(tmp, 'artifact', File.basename(blob)))).to eq(File.binread(archive))
+        expect(File.read(File.join(tmp, 'artifact/pr-body.md'))).to include('DO NOT MERGE', 'Disable')
+        expect(bump).to have_received(:command).with('gh', 'api', "repos/#{described_class::REPOSITORIES.fetch(name)}/releases/latest").once
+      end
+    end
+  end
+
+  it 'does not download or change files when already up to date' do
+    with_fixture do |bump, tmp, archive|
+      before = tracked_contents(component)
+      stub_release(bump, release_for(component, bump.current_blob.last, archive), archive)
+      expect { bump.run }.to output(/already up to date/).to_stdout
+      expect_unchanged(before)
+      expect(bump).not_to have_received(:command).with('curl', any_args)
+      expect(bump).not_to have_received(:command).with('bosh', any_args)
+      expect(File.read(ENV.fetch('GITHUB_OUTPUT'))).to eq("changed=false\n")
+      expect(Dir.exist?(File.join(tmp, 'artifact'))).to be(false)
+    end
+  end
+
+  it 'selects the active firehose blob and rejects downgrades' do
+    with_fixture('firehose_exporter') do |bump, _, archive|
+      expect(bump.current_blob.last).to eq('2.2.0')
+      expect { bump.plan(release_for('firehose_exporter', '2.1.0', archive)) }.to raise_error(RuntimeError, /downgrade/)
+    end
+  end
+
+  it 'rejects missing or ambiguous assets, invalid tags, drafts, prereleases, and unexpected URLs' do
+    with_fixture do |bump, _, archive|
+      release = release_for(component, '2.2.1', archive)
+      expect { bump.plan(release.merge('assets' => [])) }.to raise_error(RuntimeError, /found 0/)
+      expect { bump.plan(release.merge('assets' => release.fetch('assets') * 2)) }.to raise_error(RuntimeError, /found 2/)
+      ['null', 'v2.2.1-rc.1', "v2.2.1\nchanged=true"].each do |tag|
+        expect { bump.plan(release.merge('tag_name' => tag)) }.to raise_error(RuntimeError, /Unsupported release tag/)
+      end
+      %w[draft prerelease].each do |key|
+        expect { bump.plan(release.merge(key => true)) }.to raise_error(RuntimeError, /published, stable/)
+      end
+      asset = release.fetch('assets').first.merge('browser_download_url' => 'https://example.com/binary.tar.gz')
+      expect { bump.plan(release.merge('assets' => [asset])) }.to raise_error(RuntimeError, /Unexpected release asset URL/)
+    end
+  end
+
+  it 'accepts the upstream filenames for each exporter' do
+    described_class::REPOSITORIES.each_key do |name|
+      with_fixture(name) do |bump, _, archive|
+        release = release_for(name, '99.0.0', archive)
+        separator = name == 'bosh_exporter' ? '-' : '_'
+        release.fetch('assets').first['name'] = "#{name}#{separator}99.0.0.linux-amd64.tar.gz"
+        expect(bump.plan(release).fetch('version')).to eq('99.0.0')
+      end
+    end
+  end
+
+  it 'surfaces API errors without changing files or reporting success' do
+    with_fixture do |bump, _, _|
+      before = tracked_contents(component)
+      allow(bump).to receive(:command).with('gh', 'api', anything).and_raise('GitHub API request failed')
+      expect { bump.run }.to raise_error(RuntimeError, /GitHub API request failed/)
+      expect_unchanged(before)
+      expect(File.exist?(ENV.fetch('GITHUB_OUTPUT'))).to be(false)
+    end
+  end
+
+  %w[digest size archive].each do |failure|
+    it "rejects an invalid #{failure} before modifying the release" do
+      with_fixture do |bump, _, archive|
+        before = tracked_contents(component)
+        File.write(archive, 'not an archive') if failure == 'archive'
+        release = release_for(component, '2.2.1', archive)
+        asset = release.fetch('assets').first
+        asset['digest'] = "sha256:#{'0' * 64}" if failure == 'digest'
+        asset['size'] += 1 if failure == 'size'
+        stub_release(bump, release, archive)
+        error = { 'digest' => /digest does not match/, 'size' => /size differs/, 'archive' => /tar failed/ }.fetch(failure)
+        expect { bump.run }.to raise_error(RuntimeError, error)
+        expect_unchanged(before)
+        expect(bump).not_to have_received(:command).with('bosh', any_args)
+        expect(File.exist?(ENV.fetch('GITHUB_OUTPUT'))).to be(false)
+      end
+    end
+  end
+
+  it 'documents when no upstream digest is available' do
+    with_fixture do |bump, tmp, archive|
+      release = release_for(component, '2.2.1', archive)
+      release.fetch('assets').first.delete('digest')
+      stub_release(bump, release, archive)
+      expect { bump.run }.to output(/upload required/).to_stdout
+      expect(File.read(File.join(tmp, 'artifact/pr-body.md'))).to include('not supplied; SHA256 above is computed locally')
+    end
+  end
+
+  it 'restores the artifact with BOSH in a clean checkout for manual upload' do
+    with_fixture do |bump, tmp, archive|
+      stub_release(bump, release_for(component, '2.2.1', archive), archive)
+      expect { bump.run }.to output(/upload required/).to_stdout
+      blob = JSON.parse(File.read(File.join(tmp, 'artifact/metadata.json'))).fetch('blob')
+      binary = File.join(tmp, 'artifact', File.basename(blob))
+      %w[blobs .blobs].each { |directory| FileUtils.rm_rf(File.join(Dir.pwd, directory)) }
+      stdout, stderr, status = Open3.capture3('bosh', '--non-interactive', '--sha2', 'add-blob', binary, blob)
+      expect(status.success?).to be(true), "#{stdout}\n#{stderr}"
+      expect(File.binread(File.join('blobs', blob))).to eq(File.binread(binary))
+      expect(YAML.safe_load_file('config/blobs.yml').fetch(blob)).not_to have_key('object_id')
+    end
+  end
+
+  it 'rejects unknown components and artifact paths inside the repository' do
+    with_fixture do |_, _, _|
+      expect { described_class.new('unknown_binary', '/tmp/artifact') }.to raise_error(KeyError)
+      expect { described_class.new('prometheus', '/tmp/artifact') }.to raise_error(KeyError)
+      expect { described_class.new(component, 'artifact') }.to raise_error(ArgumentError)
+    end
+  end
+
+  it 'rejects packaging mismatches before downloading' do
+    with_fixture do |bump, _, archive|
+      File.write('packages/cf_exporter/packaging', 'tar xzf cf_exporter/wrong.tar.gz')
+      before = tracked_contents(component)
+      stub_release(bump, release_for(component, '2.2.1', archive), archive)
+      expect { bump.run }.to raise_error(RuntimeError, /Packaging does not reference/)
+      expect_unchanged(before)
+      expect(bump).not_to have_received(:command).with('curl', any_args)
+    end
+  end
+
+  def expect_configured_workflows(callers)
+    components = callers.map do |file|
+      workflow = YAML.safe_load_file(file)
+      expect(workflow.fetch('on')).to have_key('workflow_dispatch')
+      expect(workflow.fetch('on').fetch('schedule').length).to eq(1)
+      expect(workflow.fetch('permissions')).to eq('contents' => 'write', 'pull-requests' => 'write')
+      job = workflow.fetch('jobs').fetch('bump')
+      expect(job.fetch('uses')).to eq('./.github/workflows/bump-binary.yml')
+      job.fetch('with').fetch('component')
+    end
+    expect(components).not_to be_empty
+    expect(components - described_class::REPOSITORIES.keys).to be_empty
+    expect(components.uniq).to eq(components)
+  end
+
+  it 'permits a single configured workflow as a supported subset' do
+    expect_configured_workflows([File.join(root, '.github/workflows/bump-cf-exporter.yml')])
+  end
+
+  it 'configures supported workflows and creates drafts after retaining artifacts' do
+    callers = Dir.glob(File.join(root, '.github/workflows/bump-*.yml')).reject { |file| File.basename(file) == 'bump-binary.yml' }
+    expect_configured_workflows(callers)
+    shared = YAML.safe_load_file(File.join(root, '.github/workflows/bump-binary.yml'))
+    steps = shared.fetch('jobs').fetch('bump').fetch('steps')
+    pr = steps.find { |step| step['uses'] == 'peter-evans/create-pull-request@v7' }
+    artifact = steps.find { |step| step['uses'] == 'actions/upload-artifact@v4' }
+    expect(pr.fetch('with').fetch('draft')).to eq('always-true')
+    expect(artifact.fetch('with').fetch('retention-days')).to eq(30)
+    expect(steps.index(artifact)).to be < steps.index(pr)
+  end
+end
