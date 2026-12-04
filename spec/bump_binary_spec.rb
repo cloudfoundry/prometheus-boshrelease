@@ -249,9 +249,17 @@ describe BinaryBump do
     end
   end
 
+  def load_workflow(file)
+    # Psych treats an unquoted YAML 1.1 "on" key as true.
+    YAML.safe_load_file(file).transform_keys { |key| key == true ? 'on' : key }
+  end
+
   def expect_configured_workflows(callers)
-    components = callers.map do |file|
-      workflow = YAML.safe_load_file(file)
+    workflows = callers.map { |file| load_workflow(file) }
+    workflows.select! do |workflow|
+      workflow.fetch('jobs').values.any? { |job| job['uses'] == './.github/workflows/bump-binary.yml' }
+    end
+    components = workflows.map do |workflow|
       expect(workflow.fetch('on')).to have_key('workflow_dispatch')
       expect(workflow.fetch('on').fetch('schedule').length).to eq(1)
       expect(workflow.fetch('permissions')).to eq('contents' => 'write', 'pull-requests' => 'write')
@@ -268,11 +276,33 @@ describe BinaryBump do
     expect_configured_workflows([File.join(root, '.github/workflows/bump-cf-exporter.yml')])
   end
 
+  it 'preserves unquoted on keys and validates the caller triggers' do
+    with_fixture do |_, tmp, _|
+      caller = File.join(tmp, 'bump-cf-exporter.yml')
+      source = File.read(File.join(root, '.github/workflows/bump-cf-exporter.yml'))
+      File.write(caller, source.sub("'on':", 'on:'))
+      expect(load_workflow(caller)).to have_key('on')
+      expect(load_workflow(caller)).not_to have_key(true)
+      expect_configured_workflows([caller])
+    end
+  end
+
+  it 'ignores unrelated bump workflows with unquoted YAML on keys' do
+    with_fixture do |_, tmp, _|
+      unrelated = File.join(tmp, 'bump-ruby-version.yml')
+      File.write(unrelated, "on:\n  workflow_dispatch:\njobs:\n  ruby:\n    runs-on: ubuntu-latest\n")
+      expect_configured_workflows([
+        File.join(root, '.github/workflows/bump-cf-exporter.yml'),
+        unrelated
+      ])
+    end
+  end
+
   it 'configures supported workflows and creates drafts after retaining artifacts' do
     callers = Dir.glob(File.join(root, '.github/workflows/bump-*.yml'))
     callers.reject! { |file| File.basename(file) == 'bump-binary.yml' }
     expect_configured_workflows(callers)
-    shared = YAML.safe_load_file(File.join(root, '.github/workflows/bump-binary.yml'))
+    shared = load_workflow(File.join(root, '.github/workflows/bump-binary.yml'))
     steps = shared.fetch('jobs').fetch('bump').fetch('steps')
     pr = steps.find { |step| step['uses'] == 'peter-evans/create-pull-request@v7' }
     artifact = steps.find { |step| step['uses'] == 'actions/upload-artifact@v4' }

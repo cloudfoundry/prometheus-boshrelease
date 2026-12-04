@@ -5,6 +5,8 @@ on:
     paths:
       - 'spec/**'
       - 'jobs/**'
+      - 'ci/scripts/bump-binary.rb'
+      - '.github/workflows/bump-*.yml'
       - '.github/workflows/render-tests.yml'
 
 permissions:
@@ -20,6 +22,19 @@ jobs:
         with:
           working-directory: spec
           bundler-cache: true
+
+      - name: Install BOSH CLI for binary updater specs
+        env:
+          BOSH_CLI_VERSION: 7.11.2
+          BOSH_CLI_SHA256: 839a92403901639e0e1f3130e4138c912bfd217bd1579277048fcd6bf5dee28c
+        run: |
+          mkdir -p "$RUNNER_TEMP/bosh-cli"
+          curl --fail --location --silent --show-error --retry 3 \
+            "https://github.com/cloudfoundry/bosh-cli/releases/download/v${BOSH_CLI_VERSION}/bosh-cli-${BOSH_CLI_VERSION}-linux-amd64" \
+            --output "$RUNNER_TEMP/bosh-cli/bosh"
+          echo "$BOSH_CLI_SHA256  $RUNNER_TEMP/bosh-cli/bosh" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/bosh-cli/bosh"
+          echo "$RUNNER_TEMP/bosh-cli" >> "$GITHUB_PATH"
 
       - name: Run render specs
         working-directory: spec
