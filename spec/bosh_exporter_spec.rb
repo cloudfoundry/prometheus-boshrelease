@@ -34,6 +34,14 @@ describe 'bosh_exporter job' do
           '--web.listen-address=:9190',
         )
         expect(proc['env']).to eq({})
+        expect(proc).not_to have_key('capabilities')
+      end
+    end
+
+    context 'when web.port is privileged' do
+      it 'grants NET_BIND_SERVICE' do
+        props = mandatory.merge('bosh_exporter' => mandatory['bosh_exporter'].merge('web' => { 'port' => '443' }))
+        expect(process(props)['capabilities']).to eq(['NET_BIND_SERVICE'])
       end
     end
 
@@ -73,6 +81,7 @@ describe 'bosh_exporter job' do
           'HTTP_PROXY' => 'http://proxy:3128',
           'http_proxy' => 'http://proxy:3128',
         )
+        expect(proc).not_to have_key('capabilities')
       end
     end
   end

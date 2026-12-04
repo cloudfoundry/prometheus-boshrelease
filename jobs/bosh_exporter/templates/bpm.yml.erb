@@ -70,6 +70,11 @@ config = {
     }
   ]
 }
+
+# BPM runs as vcap, so ports below 1024 need an explicit capability
+if p('bosh_exporter.web.port').to_i < 1024
+  config["processes"].first["capabilities"] = ["NET_BIND_SERVICE"]
+end
 %>
 
 <%= YAML.dump(config) %>
