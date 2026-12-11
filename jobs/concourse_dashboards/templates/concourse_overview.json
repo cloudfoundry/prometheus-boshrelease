@@ -479,6 +479,9 @@
         "legend": {
           "calcs": [],
           "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -538,7 +541,12 @@
           ],
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right"
+          "placement": "right",
+          "sortBy": "Last",
+          "sortDesc": false
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -584,6 +592,9 @@
         "legend": {
           "calcs": [],
           "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -631,6 +642,9 @@
         "legend": {
           "calcs": [],
           "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -677,6 +691,9 @@
         "legend": {
           "calcs": [],
           "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -724,6 +741,9 @@
         "legend": {
           "calcs": [],
           "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -778,6 +798,9 @@
         "legend": {
           "calcs": [],
           "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -825,6 +848,9 @@
         "legend": {
           "calcs": [],
           "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -856,7 +882,48 @@
           },
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byValue",
+              "options": {
+                "op": "gte",
+                "reducer": "allIsZero",
+                "value": 0
+              }
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byValue",
+              "options": {
+                "op": "gte",
+                "reducer": "allIsNull",
+                "value": 0
+              }
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 6,
@@ -872,7 +939,12 @@
           ],
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right"
+          "placement": "right",
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -893,7 +965,20 @@
       "description": "Full count of all successful jobs executions since last concourse restart",
       "fieldConfig": {
         "defaults": {},
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Time"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 7,
@@ -902,7 +987,14 @@
         "y": 30
       },
       "id": 21,
-      "options": {},
+      "options": {
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ]
+      },
       "targets": [
         {
           "expr": "sum(concourse_builds_finished{bosh_deployment=~\"$bosh_deployment\",status=\"succeeded\"}) by (pipeline, exported_job)\n",

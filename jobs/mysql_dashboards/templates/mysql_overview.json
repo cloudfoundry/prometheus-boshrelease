@@ -166,7 +166,8 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "decimals": 2
         },
         "overrides": []
       },
@@ -225,7 +226,8 @@
           },
           "color": {
             "mode": "thresholds"
-          }
+          },
+          "decimals": 0
         },
         "overrides": []
       },
@@ -306,7 +308,12 @@
             "max"
           ],
           "showLegend": true,
-          "displayMode": "table"
+          "displayMode": "table",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -417,7 +424,12 @@
             "max"
           ],
           "showLegend": true,
-          "displayMode": "table"
+          "displayMode": "table",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -497,7 +509,12 @@
             "max"
           ],
           "showLegend": true,
-          "displayMode": "table"
+          "displayMode": "table",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -576,6 +593,9 @@
           ],
           "showLegend": true,
           "displayMode": "table"
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -612,7 +632,28 @@
           "unit": "short",
           "min": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byValue",
+              "options": {
+                "op": "gte",
+                "reducer": "allIsZero",
+                "value": 0
+              }
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 7,
@@ -629,7 +670,12 @@
             "max"
           ],
           "showLegend": true,
-          "displayMode": "table"
+          "displayMode": "table",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -731,7 +777,12 @@
             "max"
           ],
           "showLegend": true,
-          "displayMode": "table"
+          "displayMode": "table",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -792,7 +843,28 @@
           "unit": "short",
           "min": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byValue",
+              "options": {
+                "op": "gte",
+                "reducer": "allIsZero",
+                "value": 0
+              }
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 5,
@@ -809,7 +881,12 @@
             "max"
           ],
           "showLegend": true,
-          "displayMode": "table"
+          "displayMode": "table",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -900,6 +977,9 @@
           ],
           "showLegend": true,
           "displayMode": "table"
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -953,7 +1033,12 @@
             "max"
           ],
           "showLegend": true,
-          "displayMode": "table"
+          "displayMode": "table",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -1020,7 +1105,12 @@
             "max"
           ],
           "showLegend": true,
-          "displayMode": "table"
+          "displayMode": "table",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -1086,7 +1176,12 @@
             "max"
           ],
           "showLegend": true,
-          "displayMode": "table"
+          "displayMode": "table",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -1129,7 +1224,7 @@
               "group": "A",
               "mode": "normal"
             },
-            "fillOpacity": 60,
+            "fillOpacity": 100,
             "lineWidth": 2
           },
           "unit": "bytes",
@@ -1152,7 +1247,12 @@
             "max"
           ],
           "showLegend": true,
-          "displayMode": "table"
+          "displayMode": "table",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -1221,6 +1321,46 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byValue",
+              "options": {
+                "op": "gte",
+                "reducer": "allIsZero",
+                "value": 0
+              }
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byValue",
+              "options": {
+                "op": "gte",
+                "reducer": "allIsNull",
+                "value": 0
+              }
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
           }
         ]
       },
@@ -1240,7 +1380,12 @@
           ],
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right"
+          "placement": "right",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -1355,7 +1500,12 @@
           ],
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right"
+          "placement": "right",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -1387,7 +1537,7 @@
               "group": "A",
               "mode": "normal"
             },
-            "fillOpacity": 60,
+            "fillOpacity": 100,
             "lineWidth": 2
           },
           "unit": "short",
@@ -1411,7 +1561,12 @@
           ],
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right"
+          "placement": "right",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -1449,7 +1604,28 @@
           "unit": "short",
           "min": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byValue",
+              "options": {
+                "op": "gte",
+                "reducer": "allIsZero",
+                "value": 0
+              }
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 5,
@@ -1467,7 +1643,12 @@
           ],
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right"
+          "placement": "right",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -1504,7 +1685,28 @@
           "unit": "short",
           "min": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byValue",
+              "options": {
+                "op": "gte",
+                "reducer": "allIsZero",
+                "value": 0
+              }
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 5,
@@ -1522,7 +1724,12 @@
           ],
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right"
+          "placement": "right",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -1559,7 +1766,28 @@
           "unit": "short",
           "min": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byValue",
+              "options": {
+                "op": "gte",
+                "reducer": "allIsZero",
+                "value": 0
+              }
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 5,
@@ -1576,7 +1804,12 @@
           ],
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right"
+          "placement": "right",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -1607,13 +1840,34 @@
               "group": "A",
               "mode": "normal"
             },
-            "fillOpacity": 60,
+            "fillOpacity": 100,
             "lineWidth": 2
           },
           "unit": "short",
           "min": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byValue",
+              "options": {
+                "op": "gte",
+                "reducer": "allIsZero",
+                "value": 0
+              }
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": false
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 5,
@@ -1630,7 +1884,12 @@
           ],
           "showLegend": true,
           "displayMode": "table",
-          "placement": "right"
+          "placement": "right",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -1685,7 +1944,12 @@
             "max"
           ],
           "showLegend": true,
-          "displayMode": "table"
+          "displayMode": "table",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -1751,7 +2015,12 @@
             "max"
           ],
           "showLegend": true,
-          "displayMode": "table"
+          "displayMode": "table",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -1854,6 +2123,9 @@
           ],
           "showLegend": true,
           "displayMode": "table"
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -1907,7 +2179,12 @@
             "max"
           ],
           "showLegend": true,
-          "displayMode": "table"
+          "displayMode": "table",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -1974,6 +2251,9 @@
           ],
           "showLegend": true,
           "displayMode": "table"
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
@@ -2027,7 +2307,12 @@
             "max"
           ],
           "showLegend": true,
-          "displayMode": "table"
+          "displayMode": "table",
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "targets": [
