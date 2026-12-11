@@ -160,7 +160,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Instantaneous number of active goroutines in the process.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -170,7 +182,12 @@
         "y": 0
       },
       "id": 9,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "avg(firehose_value_metric_p_rabbitmq_num_go_routines{environment=~\"$environment\",bosh_deployment=~\"$bosh_deployment\",bosh_job_name=\"$bosh_job_name\", bosh_job_ip=~\"$host\"})",
@@ -189,7 +206,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Instantaneous count of bytes allocated and still in use.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "bytes",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -199,7 +228,12 @@
         "y": 5
       },
       "id": 1,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "avg(firehose_value_metric_p_rabbitmq_memory_stats_num_bytes_allocated{environment=~\"$environment\",bosh_deployment=~\"$bosh_deployment\",bosh_job_name=\"$bosh_job_name\", bosh_job_ip=~\"$host\"})",
@@ -219,7 +253,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Instantaneous count of bytes used by the stack allocator.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "bytes",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -229,7 +275,12 @@
         "y": 5
       },
       "id": 2,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "avg(firehose_value_metric_p_rabbitmq_memory_stats_num_bytes_allocated_stack{environment=~\"$environment\",bosh_deployment=~\"$bosh_deployment\",bosh_job_name=\"$bosh_job_name\", bosh_job_ip=~\"$host\"})",
@@ -249,7 +300,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Instantaneous count of bytes allocated on the main heap and still in use.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "bytes",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -259,7 +322,12 @@
         "y": 10
       },
       "id": 5,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "avg(firehose_value_metric_p_rabbitmq_memory_stats_num_bytes_allocated_heap{environment=~\"$environment\",bosh_deployment=~\"$bosh_deployment\",bosh_job_name=\"$bosh_job_name\", bosh_job_ip=~\"$host\"})",
@@ -279,7 +347,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Duration in nanoseconds of the last garbage collector pause.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "ns",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -289,7 +369,12 @@
         "y": 10
       },
       "id": 7,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "avg(firehose_value_metric_p_rabbitmq_memory_stats_last_gc_pause_time_ns{environment=~\"$environment\",bosh_deployment=~\"$bosh_deployment\",bosh_job_name=\"$bosh_job_name\", bosh_job_ip=~\"$host\"})",
@@ -308,7 +393,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Lifetime number of memory allocations.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -318,7 +415,12 @@
         "y": 15
       },
       "id": 6,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "avg(firehose_value_metric_p_rabbitmq_memory_stats_num_mallocs{environment=~\"$environment\",bosh_deployment=~\"$bosh_deployment\",bosh_job_name=\"$bosh_job_name\", bosh_job_ip=~\"$host\"})",
@@ -337,7 +439,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Lifetime number of memory deallocations.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -347,7 +461,12 @@
         "y": 15
       },
       "id": 4,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "avg(firehose_value_metric_p_rabbitmq_memory_stats_num_frees{environment=~\"$environment\",bosh_deployment=~\"$bosh_deployment\",bosh_job_name=\"$bosh_job_name\", bosh_job_ip=~\"$host\"})",

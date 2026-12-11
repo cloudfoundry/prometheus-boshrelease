@@ -73,30 +73,29 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "fixedColor": "rgb(31, 120, 193)",
-            "mode": "fixed"
+            "mode": "thresholds"
           },
           "mappings": [
             {
+              "type": "special",
               "options": {
                 "match": "null",
                 "result": {
                   "text": "N/A"
                 }
-              },
-              "type": "special"
+              }
             }
           ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
-                "value": 0
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
               },
               {
-                "color": "red",
-                "value": 80
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
               }
             ]
           },
@@ -147,7 +146,25 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of alerts sent",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(50, 172, 45, 0.97)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -158,7 +175,10 @@
       },
       "id": 6,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area"
+      },
       "targets": [
         {
           "expr": "sum(prometheus_notifications_sent_total{instance=~\"$instance\"})",
@@ -176,7 +196,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of errors sending alert notifications",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -187,7 +236,15 @@
       },
       "id": 18,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ]
+        },
+        "colorMode": "none",
+        "graphMode": "area"
+      },
       "targets": [
         {
           "expr": "sum(prometheus_notifications_errors_total{instance=~\"$instance\"})",
@@ -205,7 +262,25 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of alerts dropped due to errors when sending to Alertmanager",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(50, 172, 45, 0.97)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -216,7 +291,10 @@
       },
       "id": 15,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area"
+      },
       "targets": [
         {
           "expr": "sum(prometheus_notifications_dropped_total{instance=~\"$instance\"})",
@@ -234,7 +312,39 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "The number of alert notifications in the queue",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Empty"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(50, 172, 45, 0.97)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 500
+              },
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": 4000
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -245,7 +355,10 @@
       },
       "id": 7,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area"
+      },
       "targets": [
         {
           "expr": "sum(prometheus_notifications_queue_length{instance=~\"$instance\"})",
@@ -263,7 +376,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Latency for sending alert notifications",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "s",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -274,7 +416,10 @@
       },
       "id": 5,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none"
+      },
       "targets": [
         {
           "expr": "avg(rate(prometheus_notifications_latency_seconds_sum{instance=~\"$instance\"}[5m]) / rate(prometheus_notifications_latency_seconds_count{instance=~\"$instance\"}[5m]))",
@@ -292,7 +437,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of syncs that were executed on a scrape pool",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -302,7 +459,16 @@
         "y": 4
       },
       "id": 19,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "expr": "avg(prometheus_target_scrape_pool_sync_total{instance=~\"$instance\"}) by(scrape_job)",
@@ -322,7 +488,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of samples rejected",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -332,7 +510,16 @@
         "y": 4
       },
       "id": 23,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "expr": "sum(prometheus_target_scrapes_exceeded_sample_limit_total{instance=~\"$instance\"})",
@@ -373,7 +560,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Actual intervals between scrapes",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 2
+          },
+          "unit": "s",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -383,7 +582,16 @@
         "y": 9
       },
       "id": 14,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "expr": "avg(rate(prometheus_target_interval_length_seconds_sum{instance=~\"$instance\"}[5m]) / rate(prometheus_target_interval_length_seconds_count{instance=~\"$instance\"}[5m])) by(interval)",
@@ -404,7 +612,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Actual interval to sync the scrape pool",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 2
+          },
+          "unit": "s",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -414,7 +634,16 @@
         "y": 9
       },
       "id": 2,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "expr": "avg(rate(prometheus_target_sync_length_seconds_sum{instance=~\"$instance\"}[5m]) / rate(prometheus_target_sync_length_seconds_count{instance=~\"$instance\"}[5m])) by(scrape_job)",
@@ -434,7 +663,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Duration for a rule to execute",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 2
+          },
+          "unit": "s",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -444,7 +685,12 @@
         "y": 14
       },
       "id": 16,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "rate(prometheus_rule_evaluation_duration_seconds_sum{instance=~\"$instance\"}[5m]) / rate(prometheus_rule_evaluation_duration_seconds_count{instance=~\"$instance\"}[5m])",
@@ -464,7 +710,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "The total number of scheduled rule group evaluations, executed or missed",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -474,7 +732,12 @@
         "y": 14
       },
       "id": 21,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": true
+        }
+      },
       "targets": [
         {
           "expr": "prometheus_rule_group_iterations_total{instance=~\"$instance\"} - prometheus_rule_group_iterations_missed_total{instance=~\"$instance\"}",
@@ -500,7 +763,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "The duration of the last rule group evaulation",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "s",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -510,7 +785,12 @@
         "y": 19
       },
       "id": 22,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "avg(prometheus_rule_group_last_duration_seconds{instance=~\"$instance\"})",
@@ -529,7 +809,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Duration of rule group evaluations",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 2
+          },
+          "unit": "s",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -539,7 +831,12 @@
         "y": 19
       },
       "id": 12,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "rate(prometheus_rule_group_duration_seconds_sum{instance=~\"$instance\"}[5m]) / rate(prometheus_rule_group_duration_seconds_count{instance=~\"$instance\"}[5m])",

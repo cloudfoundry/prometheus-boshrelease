@@ -74,29 +74,32 @@
         "defaults": {
           "mappings": [
             {
+              "type": "special",
               "options": {
                 "match": "null",
                 "result": {
                   "text": "N/A"
                 }
-              },
-              "type": "special"
+              }
             }
           ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
-                "value": 0
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
               },
               {
-                "color": "red",
-                "value": 80
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
               }
             ]
           },
-          "unit": "none"
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          }
         },
         "overrides": []
       },
@@ -144,7 +147,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Rate of transactions in this database that have been committed/rollbacked",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -155,7 +187,10 @@
       },
       "id": 11,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area"
+      },
       "targets": [
         {
           "dsType": "prometheus",
@@ -217,7 +252,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of Checkpoints",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -228,7 +292,10 @@
       },
       "id": 18,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area"
+      },
       "targets": [
         {
           "expr": "avg(pg_stat_bgwriter_checkpoints_req{instance=\"$host\"}) + avg(pg_stat_bgwriter_checkpoints_timed{instance=\"$host\"})",
@@ -245,7 +312,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total amount of time that has been spent in the portion of checkpoint processing where files are written to disk",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "ms",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -256,7 +352,10 @@
       },
       "id": 19,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none"
+      },
       "targets": [
         {
           "expr": "max(pg_stat_bgwriter_checkpoint_write_time{instance=\"$host\"})",
@@ -273,7 +372,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total amount of time that has been spent in the portion of checkpoint processing where files are synchronized to disk",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "ms",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -284,7 +412,10 @@
       },
       "id": 20,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none"
+      },
       "targets": [
         {
           "expr": "max(pg_stat_bgwriter_checkpoint_sync_time{instance=\"$host\"})",
@@ -301,7 +432,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Time at which these statistics were last reset",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "s",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -312,7 +472,10 @@
       },
       "id": 17,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none"
+      },
       "targets": [
         {
           "expr": "time() - max(pg_stat_database_stats_reset{instance=\"$host\", datname=~\"$db\"})",
@@ -329,7 +492,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Rate of rows in this database by action performed",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -339,7 +514,18 @@
         "y": 4
       },
       "id": 1,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "min",
+            "max"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "alias": "fetched",
@@ -614,7 +800,18 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "percent"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 2
+          },
+          "unit": "percentunit"
+        },
         "overrides": []
       },
       "gridPos": {
@@ -624,7 +821,12 @@
         "y": 4
       },
       "id": 12,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "avg(pg_stat_database_blks_hit{instance=\"$host\", datname=~\"$db\"}) / (avg(pg_stat_database_blks_hit{instance=\"$host\", datname=~\"$db\"}) + avg(pg_stat_database_blks_read{instance=\"$host\", datname=~\"$db\"}))",
@@ -642,7 +844,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Number of backends currently connected to this database",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 2
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -652,7 +866,12 @@
         "y": 9
       },
       "id": 13,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "avg(pg_stat_database_numbackends{instance=\"$host\", datname=~\"$db\"})",
@@ -670,7 +889,19 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -680,7 +911,18 @@
         "y": 9
       },
       "id": 2,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "min",
+            "max"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "alias": "Buffers Allocated",
@@ -946,7 +1188,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Number of connections in this state",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -956,7 +1210,18 @@
         "y": 14
       },
       "id": 15,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "min",
+            "max"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "expr": "avg(rate(pg_stat_activity_count{instance=\"$host\",datname=~\"$db\"}[5m])) by(state)",
@@ -974,7 +1239,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Max duration in seconds any active transaction has been running",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "s",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -984,7 +1261,18 @@
         "y": 14
       },
       "id": 16,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "min",
+            "max"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "expr": "avg(pg_stat_activity_max_tx_duration{instance=\"$host\",datname=~\"$db\"}) by(instance, state)",
@@ -1003,7 +1291,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Number of locks",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -1013,7 +1313,18 @@
         "y": 19
       },
       "id": 14,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "min",
+            "max"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "expr": "avg(rate(pg_locks_count{instance=\"$host\",datname=~\"$db\"}[5m])) by(mode)",
@@ -1032,7 +1343,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Number of conflicts and deadlocks detected in this database",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 2
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -1042,7 +1365,12 @@
         "y": 19
       },
       "id": 3,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": true
+        }
+      },
       "targets": [
         {
           "alias": "conflicts",
@@ -1155,7 +1483,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Time spent reading and writing data file blocks by backends in this database",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "ms",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -1165,7 +1505,12 @@
         "y": 24
       },
       "id": 22,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": true
+        }
+      },
       "targets": [
         {
           "expr": "avg(pg_stat_database_blk_read_time{instance=\"$host\", datname=~\"$db\"})",
@@ -1190,7 +1535,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total amount of data written to temporary files by queries in this database. All temporary files are counted, regardless of why the temporary file was created, and regardless of the log_temp_files setting.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "bytes",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -1200,7 +1557,12 @@
         "y": 24
       },
       "id": 23,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "avg(pg_stat_database_temp_bytes{instance=\"$host\", datname=~\"$db\"})",

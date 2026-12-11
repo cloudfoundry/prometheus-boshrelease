@@ -178,8 +178,8 @@
         "legend": {
           "calcs": [
             "mean",
-            "max",
-            "min"
+            "min",
+            "max"
           ],
           "displayMode": "table",
           "placement": "bottom",
@@ -249,8 +249,33 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
-        "overrides": []
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 60,
+            "lineWidth": 2
+          },
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Key Blocks Not Flushed"
+            },
+            "properties": [
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 5,
@@ -259,7 +284,17 @@
         "y": 0
       },
       "id": 21,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "min",
+            "max"
+          ],
+          "showLegend": true,
+          "displayMode": "table"
+        }
+      },
       "targets": [
         {
           "calculatedInterval": "2m",
@@ -305,8 +340,45 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
-        "overrides": []
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 20,
+            "lineWidth": 2
+          },
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Key Reads"
+            },
+            "properties": [
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Key Writes"
+            },
+            "properties": [
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 5,
@@ -315,7 +387,17 @@
         "y": 5
       },
       "id": 22,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "min",
+            "max"
+          ],
+          "showLegend": true,
+          "displayMode": "table"
+        }
+      },
       "targets": [
         {
           "calculatedInterval": "2m",
@@ -358,7 +440,10 @@
         "y": 5
       },
       "id": 23,
-      "options": {},
+      "options": {
+        "mode": "markdown",
+        "content": "The `Key_reads/Key_read_requests` ratio should normally be less than 0.01.\n\nThe `Key_writes/Key_write_requests` ratio is usually near 1 if you are using mostly updates and deletes, but might be much smaller if you tend to do updates that affect many rows at the same time or if you are using the `DELAY_KEY_WRITE` table option."
+      },
       "title": "",
       "type": "text",
       "datasource": "${DS_PROMETHEUS}"

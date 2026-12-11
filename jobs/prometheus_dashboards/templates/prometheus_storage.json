@@ -73,20 +73,19 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "fixedColor": "rgb(31, 120, 193)",
-            "mode": "fixed"
+            "mode": "thresholds"
           },
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
-                "value": 0
+                "color": "rgba(50, 172, 45, 0.97)",
+                "value": null
               },
               {
-                "color": "red",
-                "value": 80
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
               }
             ]
           },
@@ -137,7 +136,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Number of currently active appender transactions",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -148,7 +176,10 @@
       },
       "id": 24,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area"
+      },
       "targets": [
         {
           "expr": "prometheus_tsdb_head_active_appenders{instance=~\"$instance\"}",
@@ -166,7 +197,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of series in the head block",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -177,7 +237,10 @@
       },
       "id": 28,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area"
+      },
       "targets": [
         {
           "expr": "prometheus_tsdb_head_series{instance=~\"$instance\"}",
@@ -195,7 +258,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of chunks in the head block",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -206,7 +298,10 @@
       },
       "id": 25,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area"
+      },
       "targets": [
         {
           "expr": "prometheus_tsdb_head_chunks{instance=~\"$instance\"}",
@@ -224,7 +319,25 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of WAL corruptions",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(50, 172, 45, 0.97)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -235,7 +348,10 @@
       },
       "id": 7,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area"
+      },
       "targets": [
         {
           "expr": "prometheus_tsdb_wal_corruptions_total{instance=~\"$instance\"}",
@@ -253,7 +369,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Number of times the database reloaded block data from disk",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -264,7 +409,10 @@
       },
       "id": 5,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area"
+      },
       "targets": [
         {
           "expr": "prometheus_tsdb_reloads_total{instance=~\"$instance\"}",
@@ -282,7 +430,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of chunks removed in the head",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "short",
+          "min": 9
+        },
         "overrides": []
       },
       "gridPos": {
@@ -292,7 +452,12 @@
         "y": 4
       },
       "id": 27,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": true
+        }
+      },
       "targets": [
         {
           "expr": "prometheus_tsdb_head_chunks_created_total{instance=~\"$instance\"}",
@@ -317,7 +482,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of series removed in the head",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -327,7 +504,12 @@
         "y": 4
       },
       "id": 29,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": true
+        }
+      },
       "targets": [
         {
           "expr": "prometheus_tsdb_head_series_created_total{instance=~\"$instance\"}",
@@ -354,7 +536,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of chunks in the head block",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -364,7 +558,12 @@
         "y": 9
       },
       "id": 17,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "prometheus_tsdb_head_chunks{instance=~\"$instance\"}",
@@ -384,7 +583,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Runtime of garbage collection in the head block",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "s",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -394,7 +605,12 @@
         "y": 9
       },
       "id": 16,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "rate(prometheus_tsdb_head_gc_duration_seconds_sum{instance=~\"$instance\"}[10m]) / rate(prometheus_tsdb_head_gc_duration_seconds_sum{instance=~\"$instance\"}[10m])",
@@ -414,8 +630,51 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of compactions for the partition",
       "fieldConfig": {
-        "defaults": {},
-        "overrides": []
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 2
+          },
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "prometheus"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#C15C17",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "{instance=\"localhost:9090\",job=\"prometheus\"}"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#C15C17",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 5,
@@ -424,7 +683,12 @@
         "y": 14
       },
       "id": 3,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": true
+        }
+      },
       "targets": [
         {
           "expr": "prometheus_tsdb_compactions_total{instance=~\"$instance\"}",
@@ -459,7 +723,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -469,7 +745,12 @@
         "y": 14
       },
       "id": 20,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": true
+        }
+      },
       "targets": [
         {
           "expr": "irate(prometheus_tsdb_compactions_total{instance=~\"$instance\"}[5m])",
@@ -506,7 +787,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Duration of compaction runs",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "s",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -516,7 +809,12 @@
         "y": 19
       },
       "id": 21,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "rate(prometheus_tsdb_compaction_duration_seconds_sum{instance=~\"$instance\"}[5m]) / rate(prometheus_tsdb_compaction_duration_seconds_count{instance=~\"$instance\"}[5m])",
@@ -535,7 +833,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Query timings",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "s",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -545,7 +855,16 @@
         "y": 19
       },
       "id": 23,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "expr": "avg(rate(prometheus_engine_query_duration_seconds_sum{instance=~\"$instance\"}[5m]) / rate(prometheus_engine_query_duration_seconds_count{instance=~\"$instance\"}[5m])) by(slice)",

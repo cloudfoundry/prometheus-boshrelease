@@ -74,29 +74,29 @@
         "defaults": {
           "mappings": [
             {
+              "type": "special",
               "options": {
                 "match": "null",
                 "result": {
                   "text": "N/A"
                 }
-              },
-              "type": "special"
+              }
             },
             {
+              "type": "value",
               "options": {
                 "0": {
                   "text": "Succeeded"
                 }
-              },
-              "type": "value"
+              }
             },
             {
+              "type": "value",
               "options": {
                 "1": {
                   "text": "Failed"
                 }
-              },
-              "type": "value"
+              }
             }
           ],
           "thresholds": {
@@ -104,7 +104,7 @@
             "steps": [
               {
                 "color": "rgba(50, 172, 45, 0.97)",
-                "value": 0
+                "value": null
               },
               {
                 "color": "rgba(237, 129, 40, 0.89)",
@@ -116,7 +116,10 @@
               }
             ]
           },
-          "unit": "none"
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          }
         },
         "overrides": []
       },
@@ -162,7 +165,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of times BOSH was scraped for metrics.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -173,7 +205,15 @@
       },
       "id": 21,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ]
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
       "targets": [
         {
           "expr": "avg(bosh_scrapes_total{environment=~\"$environment\",bosh_name=~\"$bosh_director\",instance=~\"$instance\"})",
@@ -190,7 +230,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of times an error occured scraping BOSH.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -201,7 +270,15 @@
       },
       "id": 22,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ]
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
       "targets": [
         {
           "expr": "avg(bosh_scrape_errors_total{environment=~\"$environment\",bosh_name=~\"$bosh_director\",instance=~\"$instance\"})",
@@ -218,7 +295,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "How long it took to scrape from BOSH.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "s",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -228,7 +317,12 @@
         "y": 4
       },
       "id": 1,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "avg(bosh_last_scrape_duration_seconds{environment=~\"$environment\",bosh_name=~\"$bosh_director\",instance=~\"$instance\"})",
@@ -246,7 +340,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "When was the last scrape from BOSH.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "s",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -257,7 +380,15 @@
       },
       "id": 5,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ]
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
       "targets": [
         {
           "expr": "time() - max(bosh_last_scrape_timestamp{environment=~\"$environment\",bosh_name=~\"$bosh_director\",instance=~\"$instance\"})",
@@ -274,7 +405,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "How long it took to scrape Deployments from BOSH.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "s",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -284,7 +427,12 @@
         "y": 4
       },
       "id": 4,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "avg(bosh_last_deployments_scrape_duration_seconds{environment=~\"$environment\",bosh_name=~\"$bosh_director\",instance=~\"$instance\"})",
@@ -302,7 +450,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "When was the last Deployments scrape from BOSH.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "s",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -313,7 +490,15 @@
       },
       "id": 8,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ]
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
       "targets": [
         {
           "expr": "time() - max(bosh_last_deployments_scrape_timestamp{environment=~\"$environment\",bosh_name=~\"$bosh_director\",instance=~\"$instance\"})",
@@ -330,7 +515,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "How long it took to scrape Jobs from BOSH.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "s",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -340,7 +537,12 @@
         "y": 9
       },
       "id": 13,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "avg(bosh_last_jobs_scrape_duration_seconds{environment=~\"$environment\",bosh_name=~\"$bosh_director\",instance=~\"$instance\"})",
@@ -358,7 +560,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "When was the last Jobs scrape from BOSH.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "s",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -369,7 +600,15 @@
       },
       "id": 14,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ]
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
       "targets": [
         {
           "expr": "time() - max(bosh_last_jobs_scrape_timestamp{environment=~\"$environment\",bosh_name=~\"$bosh_director\",instance=~\"$instance\"})",
@@ -386,7 +625,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "How long it took to scrape Service Discovery from BOSH.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "s",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -396,7 +647,12 @@
         "y": 9
       },
       "id": 2,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "avg(bosh_last_service_discovery_scrape_duration_seconds{environment=~\"$environment\",bosh_name=~\"$bosh_director\",instance=~\"$instance\"})",
@@ -414,7 +670,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "When was the last Service Discovery scrape from BOSH.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "s",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -425,7 +710,15 @@
       },
       "id": 6,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ]
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
       "targets": [
         {
           "expr": "time() - max(bosh_last_service_discovery_scrape_timestamp{environment=~\"$environment\",bosh_name=~\"$bosh_director\",instance=~\"$instance\"})",

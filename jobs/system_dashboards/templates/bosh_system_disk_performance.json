@@ -98,8 +98,8 @@
             "lineWidth": 2,
             "pointSize": 4,
             "scaleDistribution": {
-              "log": 2,
-              "type": "log"
+              "type": "log",
+              "log": 2
             },
             "showPoints": "always",
             "spanNulls": false,
@@ -182,8 +182,8 @@
         "legend": {
           "calcs": [
             "mean",
-            "max",
-            "min"
+            "min",
+            "max"
           ],
           "displayMode": "table",
           "placement": "right",
@@ -234,7 +234,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Shows amount of physical IOs (reads and writes) different devices are serving. Spikes in number of IOs served often corresponds to performance problems due to IO subsystem overload.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 20,
+            "lineWidth": 2
+          },
+          "unit": "iops",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -244,7 +256,18 @@
         "y": 5
       },
       "id": 15,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "min",
+            "max"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "calculatedInterval": "2m",
@@ -283,7 +306,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Shows volume of reads and writes the storage is handling. This can be better measure of IO capacity usage for network attached and SSD storage as it is often bandwidth limited. Amount of data being written to the disk can be used to estimate Flash storage life time.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 20,
+            "lineWidth": 2
+          },
+          "unit": "Bps",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -293,7 +328,18 @@
         "y": 10
       },
       "id": 16,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "min",
+            "max"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "calculatedInterval": "2m",
@@ -332,7 +378,20 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Disk Load shows how much disk was loaded for reads or writes as average number of outstanding requests at different period of time. High disk load is a good measure of actual storage utilization. Different storage types handle load differently - some will show latency increases on low loads others can handle higher load with no problems.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "points",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 20,
+            "lineWidth": 2,
+            "showPoints": "always"
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -342,7 +401,18 @@
         "y": 15
       },
       "id": 14,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "min",
+            "max"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "calculatedInterval": "2m",
@@ -381,7 +451,19 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Shows disk Utilization as percent of the time when there was at least one IO request in flight. It is designed to match utilization available in iostat tool. It is not very good measure of true IO Capacity Utilization. Consider looking at IO latency and Disk Load Graphs instead.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 20,
+            "lineWidth": 2
+          },
+          "unit": "percentunit",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -391,7 +473,18 @@
         "y": 20
       },
       "id": 17,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "min",
+            "max"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "calculatedInterval": "2m",
@@ -416,7 +509,20 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Shows how effectively Operating System is able to merge logical IO requests into physical requests. This is a good measure of the IO locality which can be used for workload characterization.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "points",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 20,
+            "lineWidth": 2,
+            "showPoints": "always"
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -426,7 +532,18 @@
         "y": 25
       },
       "id": 18,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "min",
+            "max"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "calculatedInterval": "2m",
@@ -465,8 +582,52 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Shows average size of a single disk operation.",
       "fieldConfig": {
-        "defaults": {},
-        "overrides": []
+        "defaults": {
+          "custom": {
+            "drawStyle": "points",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 20,
+            "lineWidth": 2,
+            "showPoints": "always"
+          },
+          "unit": "bytes",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Read IO size: sdb"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#2F575E",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Read: sdb"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#3F6833",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 5,
@@ -475,7 +636,18 @@
         "y": 30
       },
       "id": 20,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "min",
+            "max"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "calculatedInterval": "2m",

@@ -112,7 +112,7 @@
               "mode": "none"
             },
             "thresholdsStyle": {
-              "mode": "line+area"
+              "mode": "area"
             }
           },
           "mappings": [],
@@ -123,7 +123,7 @@
             "steps": [
               {
                 "color": "transparent",
-                "value": 0
+                "value": null
               },
               {
                 "color": "red",
@@ -214,7 +214,34 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 0,
+            "lineWidth": 1,
+            "thresholdsStyle": {
+              "mode": "area"
+            }
+          },
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -225,7 +252,12 @@
       },
       "id": 20,
       "interval": ">10s",
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "bosh_job_load_avg01{bosh_deployment=~\"$bosh_deployment\",bosh_job_name=\"worker\"}",
@@ -244,7 +276,19 @@
     {
       "datasource": "${DS_INFLUXDB}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 0,
+            "lineWidth": 1
+          },
+          "unit": "none",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -255,7 +299,12 @@
       },
       "id": 23,
       "interval": ">30s",
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "alias": "worker: [[tag_worker]]",
@@ -313,7 +362,35 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 0,
+            "lineWidth": 1,
+            "thresholdsStyle": {
+              "mode": "area"
+            }
+          },
+          "unit": "percent",
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 75
+              }
+            ]
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -324,7 +401,12 @@
       },
       "id": 15,
       "interval": ">30s",
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "bosh_job_persistent_disk_percent{bosh_deployment=~\"$bosh_deployment\",bosh_job_name=\"worker\"}",
@@ -343,7 +425,39 @@
     {
       "datasource": "${DS_INFLUXDB}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 0,
+            "lineWidth": 1,
+            "thresholdsStyle": {
+              "mode": "area"
+            }
+          },
+          "unit": "ms",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 10000
+              },
+              {
+                "color": "red",
+                "value": 60000
+              }
+            ]
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -354,7 +468,12 @@
       },
       "id": 5,
       "interval": ">1m",
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "alias": "[[tag_pipeline]]",
@@ -413,7 +532,19 @@
     {
       "datasource": "${DS_INFLUXDB}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 2
+          },
+          "unit": "none",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -423,7 +554,12 @@
         "y": 8
       },
       "id": 6,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "alias": "[[tag_host]]",
@@ -479,7 +615,20 @@
     {
       "datasource": "${DS_INFLUXDB}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "lineInterpolation": "stepBefore"
+          },
+          "unit": "none",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -490,7 +639,12 @@
       },
       "id": 19,
       "interval": "1m",
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "alias": "[[tag_host]]",
@@ -546,7 +700,44 @@
     {
       "datasource": "${DS_INFLUXDB}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "points",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 0,
+            "lineWidth": 2,
+            "showPoints": "always",
+            "thresholdsStyle": {
+              "mode": "area"
+            },
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
+            }
+          },
+          "unit": "ms",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "rgba(216, 200, 27, 0.27)",
+                "value": 100
+              },
+              {
+                "color": "rgba(234, 112, 112, 0.22)",
+                "value": 1000
+              }
+            ]
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -556,7 +747,12 @@
         "y": 8
       },
       "id": 21,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "alias": "[[tag_route]]",
@@ -623,7 +819,20 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 0,
+            "lineWidth": 1
+          },
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
         "overrides": []
       },
       "gridPos": {
@@ -634,7 +843,12 @@
       },
       "id": 12,
       "interval": ">1m",
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "bosh_job_mem_percent{bosh_deployment=~\"$bosh_deployment\",bosh_job_name=\"web\"}",
@@ -653,7 +867,36 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 0,
+            "lineWidth": 1,
+            "thresholdsStyle": {
+              "mode": "area"
+            }
+          },
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 95
+              }
+            ]
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -664,7 +907,12 @@
       },
       "id": 1,
       "interval": ">1m",
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "bosh_job_cpu_user{bosh_deployment=~\"$bosh_deployment\",bosh_job_name=\"web\"}",
@@ -683,7 +931,19 @@
     {
       "datasource": "${DS_INFLUXDB}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 0,
+            "lineWidth": 1
+          },
+          "unit": "none",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -694,7 +954,12 @@
       },
       "id": 24,
       "interval": ">1m",
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "alias": "[[tag_host]]",
@@ -761,7 +1026,20 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 0,
+            "lineWidth": 1
+          },
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
         "overrides": []
       },
       "gridPos": {
@@ -771,7 +1049,12 @@
         "y": 16
       },
       "id": 13,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "bosh_job_mem_percent{bosh_deployment=~\"$bosh_deployment\",bosh_job_name=\"worker\"}",
@@ -790,7 +1073,20 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 0,
+            "lineWidth": 1
+          },
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
         "overrides": []
       },
       "gridPos": {
@@ -801,7 +1097,12 @@
       },
       "id": 4,
       "interval": ">10s",
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "bosh_job_cpu_user{bosh_deployment=~\"$bosh_deployment\",bosh_job_name=\"worker\"}",
@@ -820,7 +1121,18 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 0,
+            "lineWidth": 1
+          },
+          "unit": "Bps"
+        },
         "overrides": []
       },
       "gridPos": {
@@ -830,7 +1142,12 @@
         "y": 16
       },
       "id": 22,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": false
+        }
+      },
       "targets": [
         {
           "expr": "irate(node_network_receive_bytes_total{device=\"eth0\"}[5m]) *on(instance) group_left(bosh_job_ip) node_role{bosh_deployment=~\"$bosh_deployment\", bosh_job_name=\"worker\"}",

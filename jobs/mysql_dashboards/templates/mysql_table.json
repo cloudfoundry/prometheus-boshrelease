@@ -89,7 +89,9 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "short"
+        },
         "overrides": []
       },
       "gridPos": {
@@ -114,12 +116,45 @@
       "timeFrom": "5m",
       "title": "Largest Tables by Row Count",
       "transparent": true,
-      "type": "table"
+      "type": "table",
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "includeTimeField": false,
+            "mode": "seriesToRows",
+            "reducers": [
+              "lastNotNull"
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Last": "Current"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Current",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "bytes"
+        },
         "overrides": []
       },
       "gridPos": {
@@ -144,7 +179,38 @@
       "timeFrom": "5m",
       "title": "Largest Tables by Size",
       "transparent": true,
-      "type": "table"
+      "type": "table",
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "includeTimeField": false,
+            "mode": "seriesToRows",
+            "reducers": [
+              "lastNotNull"
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Last": "Current"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Current",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "collapsed": false,
@@ -288,7 +354,9 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "bytes"
+        },
         "overrides": []
       },
       "gridPos": {
@@ -313,7 +381,38 @@
       "timeFrom": "5m",
       "title": "Most Fragmented Tables by Freeable Size",
       "transparent": true,
-      "type": "table"
+      "type": "table",
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "includeTimeField": false,
+            "mode": "seriesToRows",
+            "reducers": [
+              "lastNotNull"
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Last": "Current"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Current",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "collapsed": false,
@@ -340,7 +439,10 @@
         "y": 13
       },
       "id": 44,
-      "options": {},
+      "options": {
+        "mode": "markdown",
+        "content": "The next two graphs are available only for [Percona Server](https://www.percona.com/doc/percona-server/5.6/diagnostics/user_stats.html) and [MariaDB](https://mariadb.com/kb/en/mariadb/user-statistics/) and require `userstat` variable turned on."
+      },
       "title": "",
       "transparent": true,
       "type": "text",
@@ -362,7 +464,19 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 20,
+            "lineWidth": 2
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -372,7 +486,16 @@
         "y": 17
       },
       "id": 48,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "calculatedInterval": "2m",
@@ -407,7 +530,19 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 20,
+            "lineWidth": 2
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -417,7 +552,16 @@
         "y": 23
       },
       "id": 42,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean"
+          ],
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
       "targets": [
         {
           "calculatedInterval": "2m",
@@ -452,7 +596,30 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(50, 172, 45, 0.97)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0.95
+              },
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": 0.98
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -477,7 +644,38 @@
       "timeFrom": "5m",
       "title": "Top Tables by Auto Increment Usage",
       "transparent": true,
-      "type": "table"
+      "type": "table",
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "includeTimeField": false,
+            "mode": "seriesToRows",
+            "reducers": [
+              "lastNotNull"
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Last": "Current"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Current",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "preload": false,

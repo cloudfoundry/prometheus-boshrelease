@@ -165,7 +165,19 @@
     {
       "datasource": "${DS_PROMETHEUS}",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "fillOpacity": 10,
+            "lineWidth": 1
+          },
+          "unit": "short",
+          "min": 0
+        },
         "overrides": []
       },
       "gridPos": {
@@ -175,7 +187,12 @@
         "y": 0
       },
       "id": 2,
-      "options": {},
+      "options": {
+        "legend": {
+          "calcs": [],
+          "showLegend": true
+        }
+      },
       "targets": [
         {
           "expr": "avg(firehose_value_metric_p_redis_p_redis_service_broker_shared_vm_plan_total_instances{environment=~\"$environment\",bosh_deployment=~\"$bosh_deployment\",bosh_job_name=\"$bosh_job_name\"}) - avg(firehose_value_metric_p_redis_p_redis_service_broker_shared_vm_plan_available_instances{environment=~\"$environment\",bosh_deployment=~\"$bosh_deployment\",bosh_job_name=\"$bosh_job_name\"})",

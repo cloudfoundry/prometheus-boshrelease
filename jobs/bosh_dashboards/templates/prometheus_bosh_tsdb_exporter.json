@@ -68,29 +68,32 @@
         "defaults": {
           "mappings": [
             {
+              "type": "special",
               "options": {
                 "match": "null",
                 "result": {
                   "text": "N/A"
                 }
-              },
-              "type": "special"
+              }
             }
           ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
-                "value": 0
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
               },
               {
-                "color": "red",
-                "value": 80
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
               }
             ]
           },
-          "unit": "s"
+          "unit": "s",
+          "color": {
+            "mode": "thresholds"
+          }
         },
         "overrides": []
       },
@@ -136,7 +139,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of BOSH HM TSDB messages received",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -147,7 +179,15 @@
       },
       "id": 21,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ]
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
       "targets": [
         {
           "expr": "avg(bosh_tsdb_received_tsdb_messages_total{environment=~\"$environment\",instance=~\"$instance\"})",
@@ -164,7 +204,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of BOSH HM TSDB messages discarded",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -175,7 +244,15 @@
       },
       "id": 22,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ]
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
       "targets": [
         {
           "expr": "avg(bosh_tsdb_discarded_tsdb_messages_total{environment=~\"$environment\",instance=~\"$instance\"})",
@@ -192,7 +269,36 @@
       "datasource": "${DS_PROMETHEUS}",
       "description": "Total number of BOSH HM TSDB messages invalid",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(245, 54, 54, 0.9)",
+                "value": null
+              },
+              {
+                "color": "rgba(237, 129, 40, 0.89)",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
         "overrides": []
       },
       "gridPos": {
@@ -203,7 +309,15 @@
       },
       "id": 23,
       "maxDataPoints": 100,
-      "options": {},
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ]
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
       "targets": [
         {
           "expr": "avg(bosh_tsdb_invalid_tsdb_messages_total{environment=~\"$environment\",instance=~\"$instance\"})",
