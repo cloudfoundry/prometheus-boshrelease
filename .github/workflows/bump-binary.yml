@@ -58,11 +58,12 @@ jobs:
         if: steps.bump.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v7
         with:
-          token: ${{ github.token }}
+          token: ${{ secrets.CF_PROM_CI_BOT_TOKEN }}
           branch: bump/${{ inputs.component }}
           base: ${{ github.event.repository.default_branch }}
           draft: always-true
-          author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+          committer: "cf-prometheus-ci-bot <184612680+cf-prometheus-ci-bot@users.noreply.github.com>"
+          author: "cf-prometheus-ci-bot <184612680+cf-prometheus-ci-bot@users.noreply.github.com>"
           title: Bump ${{ inputs.component }} to ${{ steps.bump.outputs.version }} (blob upload pending)
           commit-message: |
             Bump ${{ inputs.component }} to ${{ steps.bump.outputs.version }}
