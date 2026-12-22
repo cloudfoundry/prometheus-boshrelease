@@ -2,14 +2,14 @@
 |---------------------------|------------------|---------|:--------------------------------:|:--------------------------------:|
 | [alertmanager]            | prometheus       | v0.35.0 | ![][alertmanager-ver]            | ![][alertmanager-act]            |
 | [blackbox_exporter]       | prometheus       | v0.29.1 | ![][blackbox_exporter-ver]       | ![][blackbox_exporter-act]       |
-| [bosh_exporter]           | bosh             | v3.8.3  | ![][bosh_exporter-ver]           | ![][bosh_exporter-act]           |
+| [bosh_exporter]           | bosh             | v3.9.0  | ![][bosh_exporter-ver]           | ![][bosh_exporter-act]           |
 | [bosh_tsdb_exporter]      | bosh             | v0.2.0  | ![][bosh_tsdb_exporter-ver]      | ![][bosh_tsdb_exporter-act]      |
 | [cadvisor]                |                  | v0.54.1 | ![][cadvisor-ver]                | ![][cadvisor-act]                |
 | [collectd_exporter]       |                  | v0.7.1  | ![][collectd_exporter-ver]       | ![][collectd_exporter-act]       |
 | [consul_exporter]         |                  | v0.13.0  | ![][consul_exporter-ver]         | ![][consul_exporter-act]         |
 | [credhub_exporter]        | bosh             | v0.71.1 | ![][credhub_exporter-ver]        | ![][credhub_exporter-act]        |
 | [cf_exporter]             | cf               | v2.3.0  | ![][cf_exporter-ver]             | ![][cf_exporter-act]             |
-| [firehose_exporter]       | cf               | v7.1.15  | ![][firehose_exporter-ver]       | ![][firehose_exporter-act]       |
+| [firehose_exporter]       | cf               | v7.2.0  | ![][firehose_exporter-ver]       | ![][firehose_exporter-act]       |
 | [flant/statusmap-panel]   | grafana_plugings | v0.5.1  | ![][flant/statusmap-panel-ver]   | ![][flant/statusmap-panel-act]   |
 | [fontconfig]              | grafana          | v2.17.1 |                                  |                                  |
 | [elasticsearch_exporter]  |                  | v1.11.0  | ![][elasticsearch_exporter-ver]  | ![][elasticsearch_exporter-act]  |

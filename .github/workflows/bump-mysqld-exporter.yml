@@ -1,0 +1,14 @@
+name: Bump mysqld_exporter
+'on':
+  schedule:
+    - cron: '39 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  bump:
+    uses: ./.github/workflows/bump-binary.yml
+    secrets: inherit
+    with:
+      component: mysqld_exporter

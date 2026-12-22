@@ -1,0 +1,14 @@
+name: Bump cadvisor
+'on':
+  schedule:
+    - cron: '15 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  bump:
+    uses: ./.github/workflows/bump-binary.yml
+    secrets: inherit
+    with:
+      component: cadvisor

@@ -1,0 +1,14 @@
+name: Bump ingestor_exporter
+'on':
+  schedule:
+    - cron: '29 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  bump:
+    uses: ./.github/workflows/bump-binary.yml
+    secrets: inherit
+    with:
+      component: ingestor_exporter
