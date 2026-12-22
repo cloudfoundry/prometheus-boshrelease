@@ -1,0 +1,14 @@
+name: Bump statsd_exporter
+'on':
+  schedule:
+    - cron: '49 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  bump:
+    uses: ./.github/workflows/bump-binary.yml
+    secrets: inherit
+    with:
+      component: statsd_exporter

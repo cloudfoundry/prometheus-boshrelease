@@ -6,13 +6,26 @@ describe BinaryBump do
   let(:root) { File.expand_path('..', __dir__) }
   let(:component) { 'cf_exporter' }
 
+  def upstream_name(component)
+    described_class::UPSTREAM_NAMES.fetch(component, component)
+  end
+
+  def filename_for(component, version)
+    case component
+    when 'cadvisor' then "cadvisor-v#{version}-linux-amd64"
+    when 'kube_state_metrics_exporter' then "kube-state-metrics_#{version}_Linux_x86_64.tar.gz"
+    when 'credhub_exporter' then "credhub_exporter_#{version}_linux_amd64.tar.gz"
+    when 'cf_exporter', 'firehose_exporter' then "#{component}_#{version}.linux-amd64.tar.gz"
+    else "#{component}-#{version}.linux-amd64.tar.gz"
+    end
+  end
+
   def with_fixture(component = 'cf_exporter')
     Dir.mktmpdir('binary-bump-test-') do |tmp|
       release_dir = File.join(tmp, 'release')
       FileUtils.mkdir_p(File.join(release_dir, "packages/#{component}"))
       FileUtils.mkdir_p(File.join(release_dir, 'config'))
-      separator = component == 'bosh_exporter' ? '-' : '_'
-      blob = "#{component}/#{component}#{separator}2.2.0.linux-amd64.tar.gz"
+      blob = "#{component}/#{filename_for(component, '2.2.0')}"
       legacy_blob = blob.sub('2.2.0', '2.1.0')
       File.write(File.join(release_dir, "packages/#{component}/spec"),
                  YAML.dump('name' => component, 'files' => ['common/utils.sh', blob]))
@@ -24,7 +37,7 @@ describe BinaryBump do
       blobstore = { 'provider' => 'local', 'options' => { 'blobstore_path' => File.join(tmp, 'blobstore') } }
       File.write(File.join(release_dir, 'config/final.yml'), YAML.dump('final_name' => 'fixture', 'blobstore' => blobstore))
       File.write(File.join(release_dir, 'VERSIONS.md'),
-                 "| [#{component}] | cf | v2.2.0 | |\n| [unrelated_exporter] | cf | v1.0.0 | |\n")
+                 "| [#{upstream_name(component)}] | cf | v2.2.0 | |\n| [unrelated_exporter] | cf | v1.0.0 | |\n")
       File.write(File.join(tmp, 'binary'), 'fixture binary')
       archive = File.join(tmp, 'binary.tar.gz')
       stdout, stderr, status = Open3.capture3('tar', '-czf', archive, '-C', tmp, 'binary')
@@ -52,7 +65,7 @@ describe BinaryBump do
 
   def release_for(component, version, archive)
     repository = described_class::REPOSITORIES.fetch(component)
-    filename = "#{component}-#{version}.linux-amd64.tar.gz"
+    filename = described_class::UNVERSIONED_ASSETS.fetch(component) { filename_for(component, version) }
     {
       'tag_name' => "v#{version}",
       'draft' => false,
@@ -92,14 +105,13 @@ describe BinaryBump do
     before.each { |path, contents| expect(File.read(path)).to eq(contents), path }
   end
 
-  it 'updates all three components using BOSH and preserves unrelated blobs and versions' do
-    expect(described_class::REPOSITORIES.keys.sort).to eq(%w[bosh_exporter cf_exporter firehose_exporter])
+  it 'updates all components using BOSH and preserves unrelated blobs and versions' do
     described_class::REPOSITORIES.each_key do |name|
       with_fixture(name) do |bump, tmp, archive|
         old_blob, old_version = bump.current_blob
         version = '2.2.1'
         before = YAML.safe_load_file('config/blobs.yml')
-        version_row_prefix = "| [#{name}]"
+        version_row_prefix = "| [#{upstream_name(name)}]"
         before_versions = File.readlines('VERSIONS.md')
         stub_release(bump, release_for(name, version, archive), archive)
         expect { bump.run }.to output(/upload required/).to_stdout
@@ -164,14 +176,32 @@ describe BinaryBump do
     end
   end
 
-  it 'accepts the upstream filenames for each exporter' do
-    described_class::REPOSITORIES.each_key do |name|
+  it 'accepts a different separator or version prefix in the release asset than in the blob' do
+    { 'bosh_exporter' => 'bosh_exporter_2.2.1.linux-amd64.tar.gz',
+      'cf_exporter' => 'cf_exporter-2.2.1.linux-amd64.tar.gz',
+      'redis_exporter' => 'redis_exporter-v2.2.1.linux-amd64.tar.gz' }.each do |name, filename|
       with_fixture(name) do |bump, _, archive|
-        version = '2.2.1'
-        release = release_for(name, version, archive)
-        separator = name == 'bosh_exporter' ? '-' : '_'
-        release.fetch('assets').first['name'] = "#{name}#{separator}#{version}.linux-amd64.tar.gz"
-        expect(bump.plan(release).fetch('version')).to eq(version)
+        release = release_for(name, '2.2.1', archive)
+        release.fetch('assets').first['name'] = filename
+        expect(bump.plan(release).fetch('version')).to eq('2.2.1')
+      end
+    end
+  end
+
+  it 'supports packaging that selects the blob with a glob' do
+    with_fixture('mongodb_exporter') do |bump, _, archive|
+      packaging = "tar -xzf mongodb_exporter/mongodb_exporter-*.tar.gz\n"
+      File.write('packages/mongodb_exporter/packaging', packaging)
+      stub_release(bump, release_for('mongodb_exporter', '2.2.1', archive), archive)
+      expect { bump.run }.to output(/upload required/).to_stdout
+      expect(File.read('packages/mongodb_exporter/packaging')).to eq(packaging)
+    end
+  end
+
+  it 'recognizes the active blob of every component in this release' do
+    Dir.chdir(root) do
+      described_class::REPOSITORIES.each_key do |name|
+        expect { described_class.new(name, File.join(Dir.tmpdir, 'artifact')).current_blob }.not_to raise_error, name
       end
     end
   end
@@ -270,6 +300,7 @@ describe BinaryBump do
     expect(components).not_to be_empty
     expect(components - described_class::REPOSITORIES.keys).to be_empty
     expect(components.uniq).to eq(components)
+    components
   end
 
   it 'permits a single configured workflow as a supported subset' do
@@ -301,7 +332,7 @@ describe BinaryBump do
   it 'configures supported workflows and creates drafts after retaining artifacts' do
     callers = Dir.glob(File.join(root, '.github/workflows/bump-*.yml'))
     callers.reject! { |file| File.basename(file) == 'bump-binary.yml' }
-    expect_configured_workflows(callers)
+    expect(expect_configured_workflows(callers)).to match_array(described_class::REPOSITORIES.keys)
     shared = load_workflow(File.join(root, '.github/workflows/bump-binary.yml'))
     steps = shared.fetch('jobs').fetch('bump').fetch('steps')
     pr = steps.find { |step| step['uses'] == 'peter-evans/create-pull-request@v7' }
