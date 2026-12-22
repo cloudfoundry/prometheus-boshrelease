@@ -10,16 +10,45 @@ require 'yaml'
 
 class BinaryBump
   REPOSITORIES = {
+    'blackbox_exporter' => 'prometheus/blackbox_exporter',
     'bosh_exporter' => 'cloudfoundry/bosh_exporter',
+    'bosh_tsdb_exporter' => 'bosh-prometheus/bosh_tsdb_exporter',
+    'cadvisor' => 'google/cadvisor',
     'cf_exporter' => 'cloudfoundry/cf_exporter',
-    'firehose_exporter' => 'cloudfoundry/firehose_exporter'
+    'collectd_exporter' => 'prometheus/collectd_exporter',
+    'consul_exporter' => 'prometheus/consul_exporter',
+    'credhub_exporter' => 'orange-cloudfoundry/credhub_exporter',
+    'elasticsearch_exporter' => 'prometheus-community/elasticsearch_exporter',
+    'firehose_exporter' => 'cloudfoundry/firehose_exporter',
+    'graphite_exporter' => 'prometheus/graphite_exporter',
+    'influxdb_exporter' => 'prometheus/influxdb_exporter',
+    'ingestor_exporter' => 'bosh-prometheus/ingestor_exporter',
+    'kafka_exporter' => 'danielqsj/kafka_exporter',
+    'kube_state_metrics_exporter' => 'kubernetes/kube-state-metrics',
+    'memcached_exporter' => 'prometheus/memcached_exporter',
+    'mongodb_exporter' => 'percona/mongodb_exporter',
+    'mysqld_exporter' => 'prometheus/mysqld_exporter',
+    'postgres_exporter' => 'prometheus-community/postgres_exporter',
+    'redis_exporter' => 'oliver006/redis_exporter',
+    'shield_exporter' => 'bosh-prometheus/shield_exporter',
+    'stackdriver_exporter' => 'prometheus-community/stackdriver_exporter',
+    'statsd_exporter' => 'prometheus/statsd_exporter'
   }.freeze
+
+  # Name used in blob filenames and VERSIONS.md when it differs from the package name.
+  UPSTREAM_NAMES = { 'kube_state_metrics_exporter' => 'kube-state-metrics' }.freeze
+
+  # Release assets whose filename does not contain the version.
+  UNVERSIONED_ASSETS = { 'kube_state_metrics_exporter' => 'kube-state-metrics_Linux_x86_64.tar.gz' }.freeze
+
+  PLATFORM = /(?:[.-]linux-amd64|_linux_amd64|_Linux_x86_64)/
 
   VERSION = /\A(?:v)?(\d+\.\d+\.\d+)\z/
 
   def initialize(component, artifact_dir)
     @component = component
     @repository = REPOSITORIES.fetch(component)
+    @name = UPSTREAM_NAMES.fetch(component, component)
     @artifact_dir = File.expand_path(artifact_dir)
     root = Pathname.new(Dir.pwd)
     if Pathname.new(@artifact_dir).ascend.any? { |path| path == root }
@@ -33,7 +62,7 @@ class BinaryBump
     raise "Expected exactly one active blob for #{@component}, found #{blobs.length}" unless blobs.length == 1
 
     blob = blobs.first
-    pattern = %r{\A#{Regexp.escape(@component)}/#{Regexp.escape(@component)}[-_]v?(\d+\.\d+\.\d+)(?:\.linux-amd64|_linux_amd64)\.tar\.gz\z}
+    pattern = %r{\A#{Regexp.escape(@component)}/#{Regexp.escape(@name)}[-_]v?(\d+\.\d+\.\d+)#{PLATFORM}(?:\.tar\.gz)?\z}
     match = pattern.match(blob)
     raise "Unsupported blob filename: #{blob}" unless match
     raise "Active blob missing from config/blobs.yml: #{blob}" unless YAML.safe_load_file('config/blobs.yml').key?(blob)
@@ -53,7 +82,11 @@ class BinaryBump
     raise "Refusing downgrade from #{old_version} to #{version}" if comparison.negative?
     return nil if comparison.zero?
 
-    asset_pattern = /\A#{Regexp.escape(@component)}[-_]v?#{Regexp.escape(version)}(?:\.linux-amd64|_linux_amd64)\.tar\.gz\z/
+    asset_pattern = if UNVERSIONED_ASSETS.key?(@component)
+                      /\A#{Regexp.escape(UNVERSIONED_ASSETS.fetch(@component))}\z/
+                    else
+                      /\A#{Regexp.escape(@name)}[-_]v?#{Regexp.escape(version)}#{PLATFORM}(?:\.tar\.gz)?\z/
+                    end
     assets = release.fetch('assets').select { |asset| asset_pattern.match?(asset.fetch('name')) }
     raise "Expected one Linux amd64 asset for #{@repository} #{version}, found #{assets.length}" unless assets.length == 1
 
@@ -89,13 +122,13 @@ class BinaryBump
     spec = File.read(spec_path)
     packaging = File.read(packaging_path)
     versions = File.read('VERSIONS.md')
-    filename_pattern = /#{Regexp.escape(@component)}([-_]v?)#{Regexp.escape(update.fetch('old_version'))}(?=\.linux-amd64|_linux_amd64)/
-    updated_packaging = packaging.gsub(filename_pattern) { "#{@component}#{Regexp.last_match(1)}#{update.fetch('version')}" }
-    if updated_packaging == packaging
-      raise "Packaging does not reference the active version: #{packaging_path}"
+    filename_pattern = /#{Regexp.escape(@name)}([-_]v?)#{Regexp.escape(update.fetch('old_version'))}(?=#{PLATFORM})/
+    updated_packaging = packaging.gsub(filename_pattern) { "#{@name}#{Regexp.last_match(1)}#{update.fetch('version')}" }
+    if updated_packaging == packaging && !packaging.include?("#{@name}-*.tar.gz")
+      raise "Packaging does not reference the active version or a supported glob: #{packaging_path}"
     end
 
-    row_pattern = /^(\| \[#{Regexp.escape(@component)}\]\s*\|[^|]*\|\s*)v\d+\.\d+\.\d+(\s*\|.*)$/
+    row_pattern = /^(\| \[#{Regexp.escape(@name)}\]\s*\|[^|]*\|\s*)v\d+\.\d+\.\d+(\s*\|.*)$/
     raise "Expected one version row for #{@component}" unless versions.scan(row_pattern).length == 1
 
     updated_versions = versions.sub(row_pattern) { "#{Regexp.last_match(1)}v#{update.fetch('version')}#{Regexp.last_match(2)}" }
@@ -113,7 +146,7 @@ class BinaryBump
     if digest && digest != "sha256:#{update.fetch('sha256')}"
       raise "Upstream digest does not match downloaded asset: #{digest}"
     end
-    command('tar', '-tzf', binary)
+    command('tar', '-tzf', binary) if binary.end_with?('.tar.gz')
 
     command('bosh', '--non-interactive', '--sha2', 'add-blob', binary, update.fetch('blob'))
     command('bosh', '--non-interactive', 'remove-blob', update.fetch('old_blob'))
