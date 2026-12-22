@@ -10,11 +10,16 @@ describe BinaryBump do
     described_class::UPSTREAM_NAMES.fetch(component, component)
   end
 
+  def package_for(component)
+    described_class::PACKAGES.fetch(component, component)
+  end
+
   def filename_for(component, version)
     case component
     when 'cadvisor' then "cadvisor-v#{version}-linux-amd64"
     when 'kube_state_metrics_exporter' then "kube-state-metrics_#{version}_Linux_x86_64.tar.gz"
     when 'nginx_prometheus' then "nginx-#{version}.tar.gz"
+    when 'pcre2' then "pcre2-#{version}.tar.gz"
     when 'credhub_exporter' then "credhub_exporter_#{version}_linux_amd64.tar.gz"
     when 'cf_exporter', 'firehose_exporter' then "#{component}_#{version}.linux-amd64.tar.gz"
     else "#{component}-#{version}.linux-amd64.tar.gz"
@@ -24,13 +29,13 @@ describe BinaryBump do
   def with_fixture(component = 'cf_exporter')
     Dir.mktmpdir('binary-bump-test-') do |tmp|
       release_dir = File.join(tmp, 'release')
-      FileUtils.mkdir_p(File.join(release_dir, "packages/#{component}"))
+      FileUtils.mkdir_p(File.join(release_dir, "packages/#{package_for(component)}"))
       FileUtils.mkdir_p(File.join(release_dir, 'config'))
       blob = "#{described_class::BLOB_DIRS.fetch(component, component)}/#{filename_for(component, '2.2.0')}"
       legacy_blob = blob.sub('2.2.0', '2.1.0')
-      File.write(File.join(release_dir, "packages/#{component}/spec"),
+      File.write(File.join(release_dir, "packages/#{package_for(component)}/spec"),
                  YAML.dump('name' => component, 'files' => ['common/utils.sh', blob]))
-      File.write(File.join(release_dir, "packages/#{component}/packaging"),
+      File.write(File.join(release_dir, "packages/#{package_for(component)}/packaging"),
                  "tar zxf #{blob} --strip 1 -C ${BOSH_INSTALL_TARGET}/bin\n")
       blob_metadata = { 'size' => 1, 'object_id' => 'fixture-object', 'sha' => "sha256:#{'0' * 64}" }
       blobs = { legacy_blob => blob_metadata, blob => blob_metadata.dup }
@@ -97,7 +102,7 @@ describe BinaryBump do
   end
 
   def tracked_contents(component)
-    %W[config/blobs.yml packages/#{component}/spec packages/#{component}/packaging VERSIONS.md].to_h do |file|
+    %W[config/blobs.yml packages/#{package_for(component)}/spec packages/#{package_for(component)}/packaging VERSIONS.md].to_h do |file|
       [file, File.read(file)]
     end
   end
@@ -122,9 +127,9 @@ describe BinaryBump do
         expect(after.reject { |key, _| key == blob }).to eq(before.reject { |key, _| key == old_blob })
         expect(after.fetch(blob)).to include('size' => File.size(archive), 'sha' => "sha256:#{Digest::SHA256.file(archive).hexdigest}")
         expect(after.fetch(blob)).not_to have_key('object_id')
-        expect(YAML.safe_load_file("packages/#{name}/spec").fetch('files')).to include(blob)
-        expect(File.read("packages/#{name}/packaging")).to include(version)
-        expect(File.read("packages/#{name}/packaging")).not_to include(old_version)
+        expect(YAML.safe_load_file("packages/#{package_for(name)}/spec").fetch('files')).to include(blob)
+        expect(File.read("packages/#{package_for(name)}/packaging")).to include(version)
+        expect(File.read("packages/#{package_for(name)}/packaging")).not_to include(old_version)
         updated_versions = File.readlines('VERSIONS.md')
         version_row = updated_versions.find { |line| line.start_with?(version_row_prefix) }
         expect(version_row.split('|')[3].strip).to eq("v#{version}")
@@ -214,6 +219,26 @@ describe BinaryBump do
       expect(File.read('packages/nginx_prometheus/packaging')).to eq(
         "tar xzf nginx/nginx-2.2.1.tar.gz\ntar xzf nginx/pcre2-10.49.tar.gz\ncd nginx-2.2.1\n"
       )
+    end
+  end
+
+  it 'bumps the two-part pcre2 version in the nginx package and leaves nginx alone' do
+    with_fixture('pcre2') do |bump, _, archive|
+      [['packages/nginx_prometheus/spec', YAML.dump('files' => %w[nginx/nginx-1.31.9.tar.gz nginx/pcre2-10.49.tar.gz])],
+       ['packages/nginx_prometheus/packaging',
+        "tar xzf nginx/nginx-1.31.9.tar.gz\ntar xzf nginx/pcre2-10.49.tar.gz\n./configure --with-pcre=pcre2-10.49\n"],
+       ['config/blobs.yml', File.read('config/blobs.yml').gsub('pcre2-2.2.0', 'pcre2-10.49')],
+       ['VERSIONS.md', "| [pcre2] | prometheus | v10.49 | |\n"]].each { |path, content| File.write(path, content) }
+      release = release_for('pcre2', '10.50', archive).merge('tag_name' => 'pcre2-10.50')
+      stub_release(bump, release, archive)
+      expect { bump.run }.to output(/10.49 -> 10.50/).to_stdout
+      expect(YAML.safe_load_file('packages/nginx_prometheus/spec').fetch('files')).to eq(
+        %w[nginx/nginx-1.31.9.tar.gz nginx/pcre2-10.50.tar.gz]
+      )
+      expect(File.read('packages/nginx_prometheus/packaging')).to eq(
+        "tar xzf nginx/nginx-1.31.9.tar.gz\ntar xzf nginx/pcre2-10.50.tar.gz\n./configure --with-pcre=pcre2-10.50\n"
+      )
+      expect(File.read('VERSIONS.md')).to eq("| [pcre2] | prometheus | v10.50 | |\n")
     end
   end
 

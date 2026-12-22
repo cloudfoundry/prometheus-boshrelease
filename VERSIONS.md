@@ -31,6 +31,7 @@
 | [mysqld_exporter]         |                  | v0.21.0 | ![][mysqld_exporter-ver]         | ![][mysqld_exporter-act]         |
 | [nats_exporter]           |                  | v1.0.0  | ![][nats_exporter-ver]           | ![][nats_exporter-act]           |
 | [nginx]                   | prometheus       | v1.29.1 | ![][nginx-ver]                   |                                  |
+| [pcre2]                   | prometheus       | v10.49  | ![][pcre2-ver]                   | ![][pcre2-act]                   |
 | [postgres_exporter]       |                  | v0.21.1 | ![][postgres_exporter-ver]       | ![][postgres_exporter-act]       |
 | [prometheus]              | prometheus       | v3.16.0 | ![][prometheus-ver]              | ![][prometheus-act]              |
 | [pushgateway]             | prometheus       | v1.11.4  | ![][pushgateway-ver]             | ![][pushgateway-act]             |
@@ -163,6 +164,10 @@
 [nginx]: https://github.com/nginx/nginx
 [nginx-act]: https://img.shields.io/github/release-date/nginx/nginx?label=latest
 [nginx-ver]: https://img.shields.io/github/v/tag/nginx/nginx?label=latest
+
+[pcre2]: https://github.com/PCRE2Project/pcre2
+[pcre2-act]: https://img.shields.io/github/release-date/PCRE2Project/pcre2?label=latest
+[pcre2-ver]: https://img.shields.io/github/v/release/PCRE2Project/pcre2?label=latest
 
 [postgres_exporter]: https://github.com/prometheus-community/postgres_exporter
 [postgres_exporter-act]: https://img.shields.io/github/release-date/prometheus-community/postgres_exporter?label=latest
