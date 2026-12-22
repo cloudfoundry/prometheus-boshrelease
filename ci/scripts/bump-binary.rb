@@ -29,6 +29,7 @@ class BinaryBump
     'mongodb_exporter' => 'percona/mongodb_exporter',
     'mysqld_exporter' => 'prometheus/mysqld_exporter',
     'nginx_prometheus' => 'nginx/nginx',
+    'pcre2' => 'PCRE2Project/pcre2',
     'postgres_exporter' => 'prometheus-community/postgres_exporter',
     'redis_exporter' => 'oliver006/redis_exporter',
     'shield_exporter' => 'bosh-prometheus/shield_exporter',
@@ -36,28 +37,32 @@ class BinaryBump
     'statsd_exporter' => 'prometheus/statsd_exporter'
   }.freeze
 
+  # Package containing the blob when it differs from the component name.
+  PACKAGES = { 'pcre2' => 'nginx_prometheus' }.freeze
+
   # Name used in blob filenames and VERSIONS.md when it differs from the package name.
   UPSTREAM_NAMES = {
     'kube_state_metrics_exporter' => 'kube-state-metrics',
     'nginx_prometheus' => 'nginx'
   }.freeze
 
-  # Blob directory when it differs from the package name.
-  BLOB_DIRS = { 'nginx_prometheus' => 'nginx' }.freeze
+  # Blob directory when it differs from the component name.
+  BLOB_DIRS = { 'nginx_prometheus' => 'nginx', 'pcre2' => 'nginx' }.freeze
 
   # Components compiled from a source archive, whose filename has no platform suffix.
-  SOURCE_COMPONENTS = %w[nginx_prometheus].freeze
+  SOURCE_COMPONENTS = %w[nginx_prometheus pcre2].freeze
 
   # Release assets whose filename does not contain the version.
   UNVERSIONED_ASSETS = { 'kube_state_metrics_exporter' => 'kube-state-metrics_Linux_x86_64.tar.gz' }.freeze
 
   PLATFORM = /(?:[.-]linux-amd64|_linux_amd64|_Linux_x86_64)/
 
-  VERSION = /\A(?:v|release-)?(\d+\.\d+\.\d+)\z/
+  VERSION = /\A(?:v|release-|pcre2-)?(\d+\.\d+(?:\.\d+)?)\z/
 
   def initialize(component, artifact_dir)
     @component = component
     @repository = REPOSITORIES.fetch(component)
+    @package = PACKAGES.fetch(component, component)
     @name = UPSTREAM_NAMES.fetch(component, component)
     @blob_prefix = "#{BLOB_DIRS.fetch(component, component)}/#{@name}"
     @platform = SOURCE_COMPONENTS.include?(component) ? // : PLATFORM
@@ -69,12 +74,12 @@ class BinaryBump
   end
 
   def current_blob
-    spec = YAML.safe_load_file("packages/#{@component}/spec")
+    spec = YAML.safe_load_file("packages/#{@package}/spec")
     blobs = spec.fetch('files').select { |file| file.start_with?(@blob_prefix) }
     raise "Expected exactly one active blob for #{@component}, found #{blobs.length}" unless blobs.length == 1
 
     blob = blobs.first
-    pattern = %r{\A#{Regexp.escape(@blob_prefix)}[-_]v?(\d+\.\d+\.\d+)#{@platform}(?:\.tar\.gz)?\z}
+    pattern = %r{\A#{Regexp.escape(@blob_prefix)}[-_]v?(\d+\.\d+(?:\.\d+)?)#{@platform}(?:\.tar\.gz)?\z}
     match = pattern.match(blob)
     raise "Unsupported blob filename: #{blob}" unless match
     raise "Active blob missing from config/blobs.yml: #{blob}" unless YAML.safe_load_file('config/blobs.yml').key?(blob)
@@ -129,8 +134,8 @@ class BinaryBump
       return
     end
 
-    spec_path = "packages/#{@component}/spec"
-    packaging_path = "packages/#{@component}/packaging"
+    spec_path = "packages/#{@package}/spec"
+    packaging_path = "packages/#{@package}/packaging"
     spec = File.read(spec_path)
     packaging = File.read(packaging_path)
     versions = File.read('VERSIONS.md')
@@ -140,7 +145,7 @@ class BinaryBump
       raise "Packaging does not reference the active version or a supported glob: #{packaging_path}"
     end
 
-    row_pattern = /^(\| \[#{Regexp.escape(@name)}\]\s*\|[^|]*\|\s*)v\d+\.\d+\.\d+(\s*\|.*)$/
+    row_pattern = /^(\| \[#{Regexp.escape(@name)}\]\s*\|[^|]*\|\s*)v\d+\.\d+(?:\.\d+)?(\s*\|.*)$/
     raise "Expected one version row for #{@component}" unless versions.scan(row_pattern).length == 1
 
     updated_versions = versions.sub(row_pattern) { "#{Regexp.last_match(1)}v#{update.fetch('version')}#{Regexp.last_match(2)}" }
