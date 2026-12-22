@@ -14,6 +14,7 @@ describe BinaryBump do
     case component
     when 'cadvisor' then "cadvisor-v#{version}-linux-amd64"
     when 'kube_state_metrics_exporter' then "kube-state-metrics_#{version}_Linux_x86_64.tar.gz"
+    when 'nginx_prometheus' then "nginx-#{version}.tar.gz"
     when 'credhub_exporter' then "credhub_exporter_#{version}_linux_amd64.tar.gz"
     when 'cf_exporter', 'firehose_exporter' then "#{component}_#{version}.linux-amd64.tar.gz"
     else "#{component}-#{version}.linux-amd64.tar.gz"
@@ -25,7 +26,7 @@ describe BinaryBump do
       release_dir = File.join(tmp, 'release')
       FileUtils.mkdir_p(File.join(release_dir, "packages/#{component}"))
       FileUtils.mkdir_p(File.join(release_dir, 'config'))
-      blob = "#{component}/#{filename_for(component, '2.2.0')}"
+      blob = "#{described_class::BLOB_DIRS.fetch(component, component)}/#{filename_for(component, '2.2.0')}"
       legacy_blob = blob.sub('2.2.0', '2.1.0')
       File.write(File.join(release_dir, "packages/#{component}/spec"),
                  YAML.dump('name' => component, 'files' => ['common/utils.sh', blob]))
@@ -195,6 +196,24 @@ describe BinaryBump do
       stub_release(bump, release_for('mongodb_exporter', '2.2.1', archive), archive)
       expect { bump.run }.to output(/upload required/).to_stdout
       expect(File.read('packages/mongodb_exporter/packaging')).to eq(packaging)
+    end
+  end
+
+  it 'bumps nginx from a release tag including its source directory and leaves pcre2 alone' do
+    with_fixture('nginx_prometheus') do |bump, _, archive|
+      File.write('packages/nginx_prometheus/spec',
+                 YAML.dump('name' => 'nginx_prometheus', 'files' => %w[nginx/nginx-2.2.0.tar.gz nginx/pcre2-10.49.tar.gz]))
+      File.write('packages/nginx_prometheus/packaging',
+                 "tar xzf nginx/nginx-2.2.0.tar.gz\ntar xzf nginx/pcre2-10.49.tar.gz\ncd nginx-2.2.0\n")
+      release = release_for('nginx_prometheus', '2.2.1', archive).merge('tag_name' => 'release-2.2.1')
+      stub_release(bump, release, archive)
+      expect { bump.run }.to output(/upload required/).to_stdout
+      expect(YAML.safe_load_file('packages/nginx_prometheus/spec').fetch('files')).to eq(
+        %w[nginx/nginx-2.2.1.tar.gz nginx/pcre2-10.49.tar.gz]
+      )
+      expect(File.read('packages/nginx_prometheus/packaging')).to eq(
+        "tar xzf nginx/nginx-2.2.1.tar.gz\ntar xzf nginx/pcre2-10.49.tar.gz\ncd nginx-2.2.1\n"
+      )
     end
   end
 

@@ -28,6 +28,7 @@ class BinaryBump
     'memcached_exporter' => 'prometheus/memcached_exporter',
     'mongodb_exporter' => 'percona/mongodb_exporter',
     'mysqld_exporter' => 'prometheus/mysqld_exporter',
+    'nginx_prometheus' => 'nginx/nginx',
     'postgres_exporter' => 'prometheus-community/postgres_exporter',
     'redis_exporter' => 'oliver006/redis_exporter',
     'shield_exporter' => 'bosh-prometheus/shield_exporter',
@@ -36,19 +37,30 @@ class BinaryBump
   }.freeze
 
   # Name used in blob filenames and VERSIONS.md when it differs from the package name.
-  UPSTREAM_NAMES = { 'kube_state_metrics_exporter' => 'kube-state-metrics' }.freeze
+  UPSTREAM_NAMES = {
+    'kube_state_metrics_exporter' => 'kube-state-metrics',
+    'nginx_prometheus' => 'nginx'
+  }.freeze
+
+  # Blob directory when it differs from the package name.
+  BLOB_DIRS = { 'nginx_prometheus' => 'nginx' }.freeze
+
+  # Components compiled from a source archive, whose filename has no platform suffix.
+  SOURCE_COMPONENTS = %w[nginx_prometheus].freeze
 
   # Release assets whose filename does not contain the version.
   UNVERSIONED_ASSETS = { 'kube_state_metrics_exporter' => 'kube-state-metrics_Linux_x86_64.tar.gz' }.freeze
 
   PLATFORM = /(?:[.-]linux-amd64|_linux_amd64|_Linux_x86_64)/
 
-  VERSION = /\A(?:v)?(\d+\.\d+\.\d+)\z/
+  VERSION = /\A(?:v|release-)?(\d+\.\d+\.\d+)\z/
 
   def initialize(component, artifact_dir)
     @component = component
     @repository = REPOSITORIES.fetch(component)
     @name = UPSTREAM_NAMES.fetch(component, component)
+    @blob_prefix = "#{BLOB_DIRS.fetch(component, component)}/#{@name}"
+    @platform = SOURCE_COMPONENTS.include?(component) ? // : PLATFORM
     @artifact_dir = File.expand_path(artifact_dir)
     root = Pathname.new(Dir.pwd)
     if Pathname.new(@artifact_dir).ascend.any? { |path| path == root }
@@ -58,11 +70,11 @@ class BinaryBump
 
   def current_blob
     spec = YAML.safe_load_file("packages/#{@component}/spec")
-    blobs = spec.fetch('files').select { |file| file.start_with?("#{@component}/") }
+    blobs = spec.fetch('files').select { |file| file.start_with?(@blob_prefix) }
     raise "Expected exactly one active blob for #{@component}, found #{blobs.length}" unless blobs.length == 1
 
     blob = blobs.first
-    pattern = %r{\A#{Regexp.escape(@component)}/#{Regexp.escape(@name)}[-_]v?(\d+\.\d+\.\d+)#{PLATFORM}(?:\.tar\.gz)?\z}
+    pattern = %r{\A#{Regexp.escape(@blob_prefix)}[-_]v?(\d+\.\d+\.\d+)#{@platform}(?:\.tar\.gz)?\z}
     match = pattern.match(blob)
     raise "Unsupported blob filename: #{blob}" unless match
     raise "Active blob missing from config/blobs.yml: #{blob}" unless YAML.safe_load_file('config/blobs.yml').key?(blob)
@@ -85,10 +97,10 @@ class BinaryBump
     asset_pattern = if UNVERSIONED_ASSETS.key?(@component)
                       /\A#{Regexp.escape(UNVERSIONED_ASSETS.fetch(@component))}\z/
                     else
-                      /\A#{Regexp.escape(@name)}[-_]v?#{Regexp.escape(version)}#{PLATFORM}(?:\.tar\.gz)?\z/
+                      /\A#{Regexp.escape(@name)}[-_]v?#{Regexp.escape(version)}#{@platform}(?:\.tar\.gz)?\z/
                     end
     assets = release.fetch('assets').select { |asset| asset_pattern.match?(asset.fetch('name')) }
-    raise "Expected one Linux amd64 asset for #{@repository} #{version}, found #{assets.length}" unless assets.length == 1
+    raise "Expected one matching asset for #{@repository} #{version}, found #{assets.length}" unless assets.length == 1
 
     asset = assets.first
     url = asset.fetch('browser_download_url')
@@ -122,7 +134,7 @@ class BinaryBump
     spec = File.read(spec_path)
     packaging = File.read(packaging_path)
     versions = File.read('VERSIONS.md')
-    filename_pattern = /#{Regexp.escape(@name)}([-_]v?)#{Regexp.escape(update.fetch('old_version'))}(?=#{PLATFORM})/
+    filename_pattern = /#{Regexp.escape(@name)}([-_]v?)#{Regexp.escape(update.fetch('old_version'))}(?=#{@platform})/
     updated_packaging = packaging.gsub(filename_pattern) { "#{@name}#{Regexp.last_match(1)}#{update.fetch('version')}" }
     if updated_packaging == packaging && !packaging.include?("#{@name}-*.tar.gz")
       raise "Packaging does not reference the active version or a supported glob: #{packaging_path}"
