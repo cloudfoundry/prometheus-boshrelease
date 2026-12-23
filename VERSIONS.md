@@ -30,7 +30,7 @@
 | [mtanda/histogram-panel]  | grafana_plugings | v0.1.6  |                                  |                                  |
 | [mysqld_exporter]         |                  | v0.21.0 | ![][mysqld_exporter-ver]         | ![][mysqld_exporter-act]         |
 | [nats_exporter]           |                  | v1.0.0  | ![][nats_exporter-ver]           | ![][nats_exporter-act]           |
-| [nginx]                   | prometheus       | v1.29.1 | ![][nginx-ver]                   |                                  |
+| [nginx]                   | prometheus       | v1.31.11 | ![][nginx-ver]                   |                                  |
 | [pcre2]                   | prometheus       | v10.49  | ![][pcre2-ver]                   | ![][pcre2-act]                   |
 | [postgres_exporter]       |                  | v0.21.1 | ![][postgres_exporter-ver]       | ![][postgres_exporter-act]       |
 | [prometheus]              | prometheus       | v3.16.0 | ![][prometheus-ver]              | ![][prometheus-act]              |
