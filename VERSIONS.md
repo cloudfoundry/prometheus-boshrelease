@@ -22,7 +22,7 @@
 | [jdbranham/diagram-panel] | grafana_plugings | v1.10.4  | ![][jdbranham/diagram-panel-ver] | ![][jdbranham/diagram-panel-act] |
 | [jq]                      | *internal*       | v1.8.1    | ![][jq-ver]                      | ![][jq-act]                      |
 | [kafka_exporter]          |                  | v1.9.0  | ![][kafka_exporter-ver]          | ![][kafka_exporter-act]          |
-| [kube-state-metrics]      | kubernetes       | v2.18.0 | ![][kube-state-metrics-ver]      | ![][kube-state-metrics-act]      |
+| [kube-state-metrics]      | kubernetes       | v2.21.0 | ![][kube-state-metrics-ver]      | ![][kube-state-metrics-act]      |
 | [libxml2]                 | grafana          | v2.15.0 | ![][libxml2-ver]                 |                                  |
 | [logstash_exporter]       |                  | v0.7.15 | ![][logstash_exporter-ver]       | ![][logstash_exporter-act]       |
 | [memcached_exporter]      |                  | v0.18.0 | ![][memcached_exporter-ver]      | ![][memcached_exporter-act]      |
