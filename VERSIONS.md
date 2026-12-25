@@ -4,7 +4,7 @@
 | [blackbox_exporter]       | prometheus       | v0.29.1 | ![][blackbox_exporter-ver]       | ![][blackbox_exporter-act]       |
 | [bosh_exporter]           | bosh             | v3.9.0  | ![][bosh_exporter-ver]           | ![][bosh_exporter-act]           |
 | [bosh_tsdb_exporter]      | bosh             | v0.2.0  | ![][bosh_tsdb_exporter-ver]      | ![][bosh_tsdb_exporter-act]      |
-| [cadvisor]                |                  | v0.54.1 | ![][cadvisor-ver]                | ![][cadvisor-act]                |
+| [cadvisor]                |                  | v0.62.0 | ![][cadvisor-ver]                | ![][cadvisor-act]                |
 | [collectd_exporter]       |                  | v0.7.1  | ![][collectd_exporter-ver]       | ![][collectd_exporter-act]       |
 | [consul_exporter]         |                  | v0.13.0  | ![][consul_exporter-ver]         | ![][consul_exporter-act]         |
 | [credhub_exporter]        | bosh             | v0.71.1 | ![][credhub_exporter-ver]        | ![][credhub_exporter-act]        |
