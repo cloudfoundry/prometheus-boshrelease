@@ -74,6 +74,17 @@ describe ManifestReleaseBump do
     expect(File.read('manifests/operators/bpm.yml')).to eq(ops_file)
   end
 
+  it 'fails without changing files when a checksum has trailing characters' do
+    broken = manifest.sub('a' * 64, "#{'a' * 64}zz")
+    File.write('manifests/prometheus.yml', broken)
+    expect { bump_with('1.4.10').run }.to raise_error(/Expected consecutive/)
+    expect(File.read('manifests/prometheus.yml')).to eq(broken)
+  end
+
+  it 'accepts integer-only versions' do
+    expect(bump_with('1.4.10', '2').run.first).to eq('2')
+  end
+
   it 'rejects releases that are not pinned to bosh.io' do
     expect(described_class.repositories).to eq([repository])
     expect { described_class.new('github.com/cloudfoundry/prometheus-boshrelease') }.to raise_error(ArgumentError)
