@@ -6,7 +6,7 @@ require 'rubygems/version'
 
 # Updates releases pinned under manifests/ with a https://bosh.io/d/ URL.
 class ManifestReleaseBump
-  STABLE_VERSION = /\A\d+(?:\.\d+)+\z/
+  STABLE_VERSION = /\A\d+(?:\.\d+)*\z/
   URL = %r{https://bosh\.io/d/(github\.com/[\w.-]+/[\w.-]+)\?v=}
 
   def self.files
@@ -54,7 +54,7 @@ class ManifestReleaseBump
 
   def update(content, file, version, sha256)
     url = "https://bosh.io/d/#{@repository}?v="
-    entry = /(version: *"?)([\d.]+)("?\n +url: *"?#{Regexp.escape(url)})\2("?\n +sha1: *"?)(?:sha256:)?\h+/
+    entry = /(version: *"?)([\d.]+)("?\n +url: *"?#{Regexp.escape(url)})\2("?\n +sha1: *"?)(?:sha256:)?\h+(?!\w)/
     unless content.scan(entry).length == content.scan(url).length
       raise "Expected consecutive, matching version, url and sha1 for #{@repository} in #{file}"
     end
